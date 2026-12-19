@@ -5,6 +5,7 @@
 | # | 실험 | 질문 | 결과 한 줄 |
 |---|---|---|---|
 | 01 | [LoRA 논문 재현](01-lora-reproduction/) | 파라미터 0.24%만 학습해도 전체 학습과 비슷한가? (RoBERTa-base, SST-2) | LoRA 20에폭 94.50%, 전체 학습 2에폭 94.61% |
+| 02 | [LoRA 붙이는 위치 비교](02-lora-placement/) | query·value 말고 다른 선형층에도 붙이면 정확도가 달라지나? (RoBERTa-base, SST-2) | 아직 돌리기 전 |
 
 ## 폴더 구조
 
@@ -14,4 +15,7 @@
   lora_sst2.py       Colab 코드
   plot_accuracy.py   그래프 그리는 코드
   accuracy.png       에폭별 검증 정확도
+02-lora-placement/
+  README.md          실험 보고서
+  lora_placement.py  Colab 코드
 ```
