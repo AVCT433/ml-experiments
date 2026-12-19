@@ -1,0 +1,17 @@
+# ml-experiments
+
+논문을 읽고 직접 구현해서 돌려 본 실험 기록. 실험 하나에 폴더 하나, 폴더마다 보고서(README), 코드, 그래프가 있다.
+
+| # | 실험 | 질문 | 결과 한 줄 |
+|---|---|---|---|
+| 01 | [LoRA 논문 재현](01-lora-reproduction/) | 파라미터 0.24%만 학습해도 전체 학습과 비슷한가? (RoBERTa-base, SST-2) | LoRA 20에폭 94.50%, 전체 학습 2에폭 94.61% |
+
+## 폴더 구조
+
+```
+01-lora-reproduction/
+  README.md          실험 보고서
+  lora_sst2.py       Colab 코드
+  plot_accuracy.py   그래프 그리는 코드
+  accuracy.png       에폭별 검증 정확도
+```
