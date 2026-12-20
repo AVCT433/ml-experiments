@@ -17,6 +17,7 @@
   accuracy.png       에폭별 검증 정확도
 02-lora-placement/
   README.md          실험 보고서
-  lora_placement.py  Colab 코드 (학습 + 기록)
-  plot_results.py    기록으로 그래프 그리는 코드
+  lora_placement_colab.py   Colab 코드 (학습 + 기록, 구글 드라이브에 저장)
+  lora_placement_kaggle.py  Kaggle 코드 (학습 부분은 Colab과 같음, /kaggle/working 에 저장)
+  plot_results.py           기록으로 그래프 그리는 코드 (Colab, Kaggle 둘 다)
 ```

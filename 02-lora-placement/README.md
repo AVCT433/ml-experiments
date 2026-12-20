@@ -1,9 +1,9 @@
 # 02. LoRA 붙이는 위치 비교: RoBERTa-base, SST-2
 
 - **날짜:** 2026-12-19~20
-- **환경:** Google Colab, T4 GPU 1개
+- **환경:** Google Colab, T4 GPU 1개. Colab 런타임이 끊겨서 12월 20일에 남은 실행을 Kaggle(T4 1개)에서 이어 돌릴 수 있게 코드를 나눔
 - **이어지는 실험:** [01. LoRA 논문 재현](../01-lora-reproduction/)
-- **코드:** [`lora_placement.py`](lora_placement.py) (01과 같은 직접 구현 LoRA 층, 붙이는 곳만 바꿀 수 있게 함, 학습 중 기록을 CSV로 남김), [`plot_results.py`](plot_results.py) (기록으로 그래프 그리기)
+- **코드:** [`lora_placement_colab.py`](lora_placement_colab.py) (01과 같은 직접 구현 LoRA 층, 붙이는 곳만 바꿀 수 있게 함, 학습 중 기록을 CSV로 남김), [`lora_placement_kaggle.py`](lora_placement_kaggle.py) (같은 학습 코드의 Kaggle판, 저장 위치만 다름), [`plot_results.py`](plot_results.py) (기록으로 그래프 그리기)
 - **상태:** 20에폭으로 다시 돌리도록 바꿈 (12월 19일), 결과 아직 없음
 
 ## 세 줄 요약
@@ -180,12 +180,12 @@ QLoRA는 모든 선형층에 붙이는데, **그게 이 과제에서도 나은�
 
 ## 기록되는 데이터와 그래프
 
-학습 코드가 구글 드라이브 `MyDrive/ml-experiments/02-lora-placement/logs/`에 CSV를 남긴다. 줄마다 바로 저장해서 Colab이 끊겨도 그때까지의 기록은 남는다.
+학습 코드가 구글 드라이브 `MyDrive/ml-experiments/02-lora-placement/logs/`에 CSV를 남긴다 (Kaggle판은 `/kaggle/working/logs/`). 줄마다 바로 저장해서 Colab이 끊겨도 그때까지의 기록은 남는다.
 
 - **`steps_<설정>_r<r>_s<시드>.csv`** (실행마다 하나): 50스텝마다 한 줄. 스텝, 에폭(소수), 학습률, 그 사이 학습 손실과 학습 정확도, 원래 가중치 대비 변화량 `update_rel`(‖ΔW‖/‖W0‖, 붙인 층 평균). 검증한 줄에는 검증 정확도와 검증 손실이 같이 있고, 에폭 끝 줄은 `epoch_end`가 1이다. 0스텝 줄이 학습 전 값이다.
 - **`summary.csv`** (끝난 실행마다 한 줄): 학습 전 정확도, 마지막 에폭 정확도, 가장 높았던 에폭과 그 값, 학습 파라미터 수, 걸린 시간, 그중 검증에 쓴 시간. 이 줄이 있는 실행은 다시 실행해도 건너뛴다.
 
-그래프 코드는 이 CSV를 읽어 `MyDrive/ml-experiments/02-lora-placement/figures/`에 그림 5장과 에폭별 정확도 표(`epoch_table.csv`)를 저장한다. Colab 기본 글꼴에 한글이 없어서 그림 글자는 영어다.
+그래프 코드는 이 CSV를 읽어 `MyDrive/ml-experiments/02-lora-placement/figures/`(Kaggle에서는 `/kaggle/working/figures/`)에 그림 5장과 에폭별 정확도 표(`epoch_table.csv`)를 저장한다. Colab 기본 글꼴에 한글이 없어서 그림 글자는 영어다.
 
 | 7번의 질문 | 볼 곳 |
 |---|---|
@@ -206,8 +206,42 @@ QLoRA는 모든 선형층에 붙이는데, **그게 이 과제에서도 나은�
 ## 다시 돌려 보는 법
 
 1. Colab에서 런타임 → 런타임 유형 변경 → T4 GPU.
-2. 런타임 → 세션 다시 시작 후 [`lora_placement.py`](lora_placement.py) 내용을 새 칸에 붙여 실행한다. 처음에 구글 드라이브 접근을 허용하는 창이 뜬다. `RUNS`에는 설정 하나만 넣는다 (기본값 `[("qv", 8)]`, 약 4시간).
+2. 런타임 → 세션 다시 시작 후 [`lora_placement_colab.py`](lora_placement_colab.py) 내용을 새 칸에 붙여 실행한다. 처음에 구글 드라이브 접근을 허용하는 창이 뜬다. `RUNS`에는 설정 하나만 넣는다 (기본값 `[("qv", 8)]`, 약 4시간).
 3. 끝나면 `RUNS`를 다음 설정으로 바꿔 같은 칸을 다시 실행한다: `[("attn", 8)]`, `[("all", 8)]`, `[("attn", 4)]`, `[("all", 2)]`. 중간에 끊겨도 같은 칸을 다시 실행하면 끝난 시드는 건너뛰고, 끊긴 시드만 처음부터 다시 돈다.
 4. 질문 4를 보려면 선택으로 `[("full", 0)]`도 돌린다 (전체 파인튜닝, 학습률 2e-5). LoRA보다 한 스텝이 조금 느릴 수 있어서 첫 실행의 '1에폭 예상'을 보고 시드 수를 정한다.
 5. 새 칸에 [`plot_results.py`](plot_results.py)를 붙여 실행하면 그림이 화면에 뜨고 드라이브에 저장된다. 일부 설정만 끝났어도 그린다.
 6. 마지막에 찍히는 요약과 `epoch_table.csv`를 6번 결과표에 옮긴다.
+
+## Kaggle에서 이어 돌리는 법
+
+Colab 무료 런타임이 끊겨서 남은 실행은 Kaggle 무료 GPU에서 돌릴 수 있게 [`lora_placement_kaggle.py`](lora_placement_kaggle.py)를 따로 뒀다.
+
+**Colab판과 같은 것과 다른 것.** 학습 부분(파일 안 `# ===== 여기부터` 줄 밑)은 [`lora_placement_colab.py`](lora_placement_colab.py)와 글자 하나까지 같다. 하이퍼파라미터, 시드, 기록 형식, 검증 방식이 모두 같아서 결과를 한 표에 놓을 수 있다. 다른 곳은 위쪽뿐이다.
+
+- 구글 드라이브를 붙이지 않는다. Kaggle에서는 드라이브를 바로 붙일 수 없다.
+- 기록을 `/kaggle/working/logs/`에 쓴다. 이 폴더에 쓴 파일만 실행이 끝난 뒤 Output 탭에 남는다.
+- 시작할 때 `/kaggle/input/` 아래를 모두 뒤져 이전 `summary.csv`를 합쳐 가져온다 (같은 실행은 한 줄만). 그래서 Colab에서 끝난 시드는 건너뛴다. `steps_*.csv`도 있으면 가져온다 (그래프용).
+- `RUNS` 기본값이 `[("attn", 8)]`이다 (qv r=8 다음 순서).
+
+**GPU 2개 중 1개만 쓴다.** Kaggle의 T4 x2를 골라도 코드 맨 위에서 `CUDA_VISIBLE_DEVICES=0`으로 GPU 하나만 보이게 한다. 원래 코드도 모델을 GPU 하나에만 올리므로 2개를 동시에 쓰지 않는다. Colab의 T4 1개와 같은 조건이라 걸리는 시간도 비슷하다 (설정 하나, 시드 3개에 약 4시간). P100은 고르지 않는다. GPU 종류가 Colab과 달라지고, Kaggle의 최근 PyTorch에서 P100이 돌지 않는다는 보고도 있다.
+
+**완전히 같은 숫자는 아닐 수 있다.** GPU가 같은 T4여도 Kaggle과 Colab에 깔린 torch, transformers 버전이 다를 수 있다. 같은 시드라도 소수점 아래가 조금 다를 수 있으니, 실행 로그 앞부분에 찍히는 GPU와 버전을 적어 두고 6번 결과표에 어느 실행을 어디서 돌렸는지 표시한다.
+
+**처음 한 번 할 일**
+
+1. [Kaggle](https://www.kaggle.com)에 구글 계정으로 가입한다.
+2. 프로필 사진 → **Settings** → **Phone Verification**에서 문자로 인증한다. 이걸 해야 GPU와 인터넷을 켤 수 있다.
+3. 구글 드라이브 `MyDrive/ml-experiments/02-lora-placement/logs/`에서 `summary.csv`를 내려받는다 (`steps_*.csv`도 함께 받으면 Kaggle에서 그래프에 이전 설정까지 그려진다. 없어도 학습은 된다). Kaggle 왼쪽 **+ Create** → **New Dataset**에 올리고 이름을 붙인다 (예: `lora-summary`).
+4. **+ Create** → **New Notebook**. 오른쪽 패널 **Session options**에서 **Accelerator**를 **GPU T4 x2**로, **Internet**을 **On**으로 바꾼다. 인터넷은 모델과 SST-2를 받는 데 필요하다.
+5. 오른쪽 패널 **Add Input**에서 3번 데이터셋을 붙인다. 폴더 이름이 무엇이든 코드가 `/kaggle/input` 아래를 다 찾는다.
+
+**매번 할 일**
+
+1. 첫 칸에 `lora_placement_kaggle.py` 내용을 붙이고 `RUNS`를 정한다. 한 번에 최대 12시간이라 설정 2개까지 넣을 수 있다. 하나씩 돌리는 편이 안전하다.
+2. (선택) 두 번째 칸에 [`plot_results.py`](plot_results.py)를 붙이면 학습이 끝난 뒤 그래프도 그려진다.
+3. 오른쪽 위 **Save Version** → **Save & Run All (Commit)** → **Save**. 이제 브라우저를 닫아도 끝까지 돈다.
+4. 끝나면 그 버전의 **Output** 탭에서 `logs/` 폴더(그래프를 그렸다면 `figures/`도)를 내려받아 드라이브 같은 폴더에 덮어쓴다. Output의 `summary.csv`에는 이전 줄과 새 줄이 모두 들어 있어서 드라이브 것을 그대로 바꿔도 된다.
+5. 다음 설정을 돌리기 전에 3번 데이터셋을 새 버전(**New Version**)으로 바꿔 방금 받은 `summary.csv`를 올린다. 그래야 방금 끝난 시드를 다시 돌리지 않는다.
+
+실행 로그 앞부분에 `이전 기록: summary.csv 1개에서 끝난 실행 N개`가 찍히는지 본다. 0개면 데이터셋이 안 붙은 것이라 처음부터 다 돈다.
+

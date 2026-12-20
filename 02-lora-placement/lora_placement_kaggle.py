@@ -1,10 +1,15 @@
-# Colab(T4 GPU) 셀 하나에 붙여 실행하는 코드. 2026-12-19 설계 + 학습 기록 추가.
-# 런타임 → 세션 다시 시작 후 새 칸에 붙여 실행한다.
-# 20에폭이면 실행 1번에 약 70~80분이라, RUNS 에 설정을 하나씩 넣어 나눠 돌린다.
-# 기록은 구글 드라이브 LOG_DIR 에 쌓이고, 이미 끝난 실행은 다시 실행해도 건너뛴다.
-# 그래프는 학습이 끝난 뒤 다른 칸에서 plot_results.py 를 실행하면 그려진다.
+# Kaggle 노트북(GPU T4 x2 중 1개) 셀 하나에 붙여 실행하는 코드. 2026-12-20 Colab용에서 갈라짐.
+# Colab에서 돌릴 때는 lora_placement_colab.py 를 쓴다. 학습 부분(아래 '여기부터' 줄 밑)은 두 파일이 똑같다.
+# 바뀐 곳은 이 위쪽뿐이다: 구글 드라이브를 붙이지 않고, 기록을 /kaggle/working/logs 에 쓰고,
+# 시작할 때 /kaggle/input 아래에 올려 둔 이전 기록(summary.csv, steps_*.csv)을 거기로 가져온다.
+# 그래서 Colab에서 끝난 시드는 건너뛴다.
+# 실행: 오른쪽 위 Save Version → Save & Run All (Commit). 브라우저를 닫아도 끝까지 돈다 (한 번에 최대 12시간).
+# 끝나면 그 버전의 Output 탭에 logs/ 폴더가 남는다. 내려받아 드라이브 logs 폴더에 덮어쓴다.
+# 그래프는 같은 노트북 다음 칸에 plot_results.py 를 붙이면 같이 그려진다 (/kaggle/working/figures).
+import os
+os.environ["CUDA_VISIBLE_DEVICES"] = "0"   # GPU 2개 중 1개만 쓴다 (Colab T4 1개와 같은 조건). torch보다 먼저 와야 한다
 !pip -q install -U datasets
-import torch, time, random, gc, os, csv, numpy as np
+import torch, transformers, time, random, gc, os, csv, shutil, glob, numpy as np
 from torch import nn
 from torch.utils.data import DataLoader
 from datasets import load_dataset
@@ -12,7 +17,8 @@ from transformers import (AutoTokenizer, AutoModelForSequenceClassification,
                           DataCollatorWithPadding, get_linear_schedule_with_warmup)
 
 # ── 여기만 바꿔요 ──────────────────────────────────────────
-RUNS  = [("qv", 8)]      # 다음엔 [("attn", 8)], [("all", 8)], [("attn", 4)], [("all", 2)]
+RUNS  = [("attn", 8)]    # Colab에서 qv r=8 다음이 attn r=8 이었다 (끝난 시드는 summary.csv 를 보고 건너뛴다).
+                         # 그다음 [("all", 8)], [("attn", 4)], [("all", 2)]. 한 번에 2개까지는 12시간 안에 들어가요
                          # 선택: [("full", 0)] 은 전체 파인튜닝 (질문 4 비교용, 학습률 LR_FULL)
 SEEDS = [42, 43, 44]     # 시간을 아끼려면 [42] 로 다섯 설정을 먼저 한 번씩
 TRAIN_N = None
@@ -21,9 +27,45 @@ LR_FULL = 2e-5           # ("full", 0) 일 때만 쓰는 학습률 (01 전체 �
 LOG_EVERY = 50           # 학습 손실·학습률을 몇 스텝마다 기록할지
 EVAL_EARLY = 200         # 1에폭 안에서는 200스텝마다 검증 (곡선이 가장 크게 움직이는 구간)
 EVAL_LATER = 0           # 2에폭부터: 0 이면 에폭 끝에만 검증. 1000 으로 하면 에폭 중간도 재지만 실행 1번에 약 4분 늘어요
-SAVE_TO_DRIVE = True     # False 면 Colab 안 ./logs 에만 저장 (세션이 끊기면 사라져요)
+PREV_DIR = "/kaggle/input"   # 이전 기록을 찾을 곳. 이 아래 폴더를 모두 뒤져서 summary.csv, steps_*.csv 를 가져온다
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 # ──────────────────────────────────────────────────────────
+
+# 기록 폴더: /kaggle/working 에 쓴 파일만 실행이 끝난 뒤 Output 탭에 남는다
+LOG_DIR = "/kaggle/working/logs"
+os.makedirs(LOG_DIR, exist_ok=True)
+if dev != "cuda":
+    print("GPU가 안 켜져 있어요. 오른쪽 패널 Session options → Accelerator 를 GPU T4 x2 로 바꿔요")
+
+# 이전 기록 가져오기. summary.csv 는 찾은 것을 모두 합친다 (같은 실행은 한 줄만).
+# steps_*.csv 는 아직 없는 것만 복사한다 (그래프용. 학습에는 안 쓴다)
+_SUM = os.path.join(LOG_DIR, "summary.csv")
+_found = sorted(glob.glob(os.path.join(PREV_DIR, "**", "summary.csv"), recursive=True))
+if os.path.exists(_SUM): _found.insert(0, _SUM)   # 같은 세션에서 다시 실행한 경우 지금 기록이 먼저
+_rows, _seen, _cols = [], set(), None
+for p in _found:
+    with open(p, newline="") as fh:
+        rd = csv.DictReader(fh)
+        _cols = _cols or rd.fieldnames
+        for x in rd:
+            k = (x["config"], x["r"], x["seed"], x["epochs"], x["train_n"])
+            if k not in _seen:
+                _seen.add(k); _rows.append(x)
+if _rows:
+    with open(_SUM, "w", newline="") as fh:
+        wr = csv.DictWriter(fh, fieldnames=_cols); wr.writeheader(); wr.writerows(_rows)
+_steps = 0
+for p in glob.glob(os.path.join(PREV_DIR, "**", "steps_*.csv"), recursive=True):
+    dst = os.path.join(LOG_DIR, os.path.basename(p))
+    if not os.path.exists(dst):
+        shutil.copy(p, dst); _steps += 1
+print(f"이전 기록: summary.csv {len(_found)}개에서 끝난 실행 {len(_rows)}개, steps 파일 {_steps}개 가져옴")
+if not _found:
+    print("이전 summary.csv 를 못 찾았어요. Add Input 으로 데이터셋을 붙였는지 확인해요 (안 붙이면 처음부터 다 돌아요)")
+
+# ===== 여기부터 끝까지는 lora_placement_colab.py 와 글자 하나까지 같다 (결과를 비교할 수 있게) =====
+print("GPU:", torch.cuda.get_device_name(0) if dev == "cuda" else "없음",
+      "| torch", torch.__version__, "| transformers", transformers.__version__)
 
 # 위치별로 LoRA를 붙일 선형층 (각 층 안에서의 이름)
 TARGETS = {
@@ -39,15 +81,6 @@ EXPECTED = {("qv", 8): 294912, ("attn", 8): 589824, ("all", 8): 1327104,
             ("attn", 4): 294912, ("all", 2): 331776}
 HEAD = 592130
 
-# 기록 폴더: 드라이브를 붙일 수 있으면 드라이브, 아니면 ./logs
-LOG_DIR = "logs"
-if SAVE_TO_DRIVE:
-    try:
-        from google.colab import drive
-        drive.mount("/content/drive")
-        LOG_DIR = "/content/drive/MyDrive/ml-experiments/02-lora-placement/logs"
-    except Exception as e:
-        print("드라이브를 못 붙여서 ./logs 에 저장해요:", e)
 os.makedirs(LOG_DIR, exist_ok=True)
 SUMMARY = os.path.join(LOG_DIR, "summary.csv")
 STEP_COLS = ["config", "r", "seed", "step", "epoch", "lr", "train_loss", "train_acc",

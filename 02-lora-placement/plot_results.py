@@ -1,4 +1,7 @@
-# lora_placement.py 가 남긴 기록(CSV)으로 그래프를 그린다. Colab 새 칸에 붙여 실행한다.
+# lora_placement_colab.py 나 lora_placement_kaggle.py 가 남긴 기록(CSV)으로 그래프를 그린다.
+# Colab이든 Kaggle이든 학습 칸 다음 새 칸에 붙여 실행한다. 어디서 도는지 보고 기록 폴더를 고른다.
+# Kaggle: /kaggle/working/logs 를 읽어 /kaggle/working/figures 에 저장 (Output 탭에 같이 남는다).
+# GPU가 없어도 되니, Kaggle 기록을 드라이브에 옮긴 뒤 Colab CPU 런타임에서 그려도 된다.
 # 학습 셀이 끝난 뒤 실행한다. 일부 설정만 끝났어도 그때까지 쌓인 만큼 그린다
 # (같은 노트북에서는 학습 셀이 도는 동안 다른 셀이 실행되지 않는다).
 # 결과: FIG_DIR 에 PNG 5장 + 에폭별 정확도 표(epoch_table.csv). Colab 화면에도 바로 보인다.
@@ -10,6 +13,8 @@ import matplotlib.pyplot as plt
 
 # ── 여기만 바꿔요 ──────────────────────────────────────────
 LOG_DIR = "/content/drive/MyDrive/ml-experiments/02-lora-placement/logs"
+if os.path.isdir("/kaggle/working"):
+    LOG_DIR = "/kaggle/working/logs"   # Kaggle: lora_placement_kaggle.py 가 쓰는 곳
 if not os.path.isdir(LOG_DIR):
     try:   # 드라이브가 안 붙어 있으면 붙인다
         from google.colab import drive
