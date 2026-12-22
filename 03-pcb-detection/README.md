@@ -1,9 +1,9 @@
 # 03. 기판 불량 검출에서 학습 사진 줄이기: YOLOv8s, DeepPCB
 
 - **날짜:** 2026-12-22~
-- **환경:** Kaggle, T4 GPU 2개 중 1개만 사용 (02와 같은 조건)
+- **환경:** Kaggle, T4 GPU 2개. GPU마다 서로 다른 실행을 하나씩 맡아 동시에 돌린다. 학습 하나는 GPU 1개만 쓴다 (02와 같음)
 - **데이터:** [DeepPCB](https://github.com/tangsanli5201/DeepPCB) (Tang 외, On-line PCB Defect Detector On A New PCB Defect Dataset)
-- **코드:** [`pcb_yolo_kaggle.ipynb`](pcb_yolo_kaggle.ipynb) (Kaggle에 올려 돌리는 노트북), [`pcb_yolo_kaggle.py`](pcb_yolo_kaggle.py) (같은 코드를 읽기 쉽게 한 파일로 둔 것)
+- **코드:** [`pcb_yolo_kaggle.ipynb`](pcb_yolo_kaggle.ipynb) (Kaggle에 올려 돌리는 노트북), [`pcb_yolo_kaggle.py`](pcb_yolo_kaggle.py) (노트북이 파일로 저장해 실행하는 코드. 내용이 같다)
 - **상태:** 돌리기 전. 4번 기준은 제안값이고, 4번 끝의 '돌리기 전에 확인할 것'을 확정한 뒤 결과를 본다
 
 ## 세 줄 요약
@@ -76,6 +76,8 @@
 | 쓰는 모델 | 항상 마지막 에폭 | 중간 점수를 보고 고르지 않는다 (02와 같음) |
 
 Ultralytics 8.4.253을 쓴다 (AGPL-3.0).
+
+**GPU 2개를 쓰는 방법.** 9번의 실행을 GPU 2개가 하나씩 가져가 동시에 돌린다. 학습 하나를 GPU 2개에 나누는 방법(DDP)은 쓰지 않는다. 배치 16장이 8장씩 쪼개져 계산되어서 GPU 1개로 돌릴 때와 조건이 달라지기 때문이다. 사진을 준비하는 일꾼(CPU)은 GPU마다 2개씩 나눠 쓴다.
 
 ## 4. 판정 기준 (돌리기 전에 정함)
 
@@ -218,6 +220,8 @@ recall을 주 판정으로 둔 이유는, 놓친 불량은 그대로 고객에�
 - **`logs/summary.csv`**: 끝난 실행마다 한 줄. 기준선, recall, precision, mAP, 놓침·헛경보 수, 불량 종류별 AP, 걸린 시간, 버전.
 - **`logs/preds_f<비율>_s<시드>.csv.gz`**: 사진별 예측 상자 전부 (확신도 0.001 이상). `set` 칸이 `test`(시험 불량 사진), `test_temp`(짝이 되는 정상 사진), `val`, `val_temp`를 구분한다. 틀린 사진을 원인별로 나누고 기준선을 바꿔 볼 때 쓴다.
 - **`logs/curve_f<비율>_s<시드>.csv`**: 에폭별 학습 손실.
+- **`logs/row_*.csv`**: 실행마다 따로 남기는 한 줄. GPU 2개가 한 파일에 같이 쓰지 않게 하려는 것이고, 모으면 `summary.csv`가 된다.
+- **`logs/gpu0.log`, `logs/gpu1.log`**: GPU별 자세한 기록.
 - **`logs/splits.csv`**: 사진마다 어느 묶음인지, 시드별 뽑힌 순서. 순서가 90 이하면 10%, 270 이하면 30%에 들어간 사진이다.
 - **`weights/yolov8s_f<비율>_s<시드>.pt`**: 학습된 모델 (하나에 약 22MB). 레포에는 올리지 않는다.
 
@@ -225,7 +229,8 @@ recall을 주 판정으로 둔 이유는, 놓친 불량은 그대로 고객에�
 
 1. Kaggle에서 **+ Create** → **New Notebook** → **File** → **Import Notebook**으로 `pcb_yolo_kaggle.ipynb`를 올린다.
 2. 오른쪽 패널 **Session options**에서 **Accelerator**를 **GPU T4 x2**, **Internet**을 **On**으로 바꾼다. 인터넷은 데이터, 모델 가중치, Ultralytics를 받는 데 필요하다. 데이터를 따로 올릴 필요는 없다.
-3. (선택) 첫 코드 칸의 `TEST_RUN = False`를 `True`로 바꾸고 **Run All**을 누르면 사진 몇 장으로 끝까지 가 본다. 확인한 뒤 `False`로 되돌린다.
+3. 첫 코드 칸의 `TEST_RUN = False`를 `True`로 바꾸고 **Run All**을 누르면 사진 몇 장으로 GPU 2개를 모두 써서 끝까지 가 본다. 맨 아래 표에 두 줄이 나오면 정상이다 (짧은 시험이라 점수는 0에 가깝다). 확인한 뒤 `False`로 되돌린다.
 4. 오른쪽 위 **Save Version** → **Save & Run All (Commit)** → **Save**. 브라우저를 닫아도 돈다.
 5. 로그의 `[시간]` 줄에서 전체 예상 시간을 본다. 11시간을 넘길 것 같으면 코드가 새 실행을 시작하지 않고 끝낸다. 30%를 맨 뒤에 둬서 그 조건부터 빠진다.
-6. 도중에 멈췄으면 그 버전의 Output을 **Add Input**으로 붙이고 다시 돌린다. `summary.csv`에 있는 실행은 건너뛴다.
+6. 한쪽 GPU에서 오류가 나도 다른 쪽은 계속 돈다. 로그 끝에 못 끝낸 실행이 찍힌다.
+7. 도중에 멈췄거나 못 끝낸 실행이 있으면 그 버전의 Output을 **Add Input**으로 붙이고 다시 돌린다. `summary.csv`에 있는 실행은 건너뛴다.
