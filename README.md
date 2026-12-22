@@ -7,6 +7,7 @@
 | 01 | [LoRA 논문 재현](01-lora-reproduction/) | 파라미터 0.24%만 학습해도 전체 학습과 비슷한가? (RoBERTa-base, SST-2) | LoRA 20에폭 94.50%, 전체 학습 2에폭 94.61% |
 | 02 | [LoRA 붙이는 위치 비교](02-lora-placement/) | query·value 말고 다른 선형층에도 붙이면 정확도가 달라지나? (RoBERTa-base, SST-2) | 20에폭 마지막 정확도 평균 94.04~94.57% (5설정, 시드 3개씩) |
 | 03 | [학습 사진 줄이기](03-pcb-detection/) | 학습 사진을 900장에서 270장, 90장으로 줄이면 처음 보는 기판에서 불량을 얼마나 더 놓칠까? (YOLOv8s, DeepPCB) | recall 96.8% → 95.6% → 90.4%, 둘 다 기준상 나빠짐 (시드 3개씩). short를 가장 많이 놓침 |
+| 04 | [정상 기판 사진 함께 넣기](04-pcb-template/) | 정상 기판 사진을 입력에 함께 넣으면 놓침과 헛경보가 줄어들까? (YOLOv8s, DeepPCB) | 돌리기 전 |
 
 새 실험의 보고서는 [보고서 템플릿](REPORT_TEMPLATE.md)을 복사해서 쓴다.
 
@@ -34,4 +35,8 @@
   draw_examples.py        기판 사진이 들어간 그림 0, 5~10을 만드는 코드
   logs/                   실행 9번의 결과와 분석 표
   figures/                그림 11장
+04-pcb-template/
+  README.md                   실험 보고서
+  pcb_template_kaggle.ipynb   Kaggle에 올려 돌리는 노트북
+  pcb_template_kaggle.py      노트북과 같은 코드
 ```
