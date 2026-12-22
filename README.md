@@ -32,6 +32,6 @@
   plot_results.py         표의 숫자를 찍고 그림 1을 그리는 코드
   analyze_errors.py       틀린 것을 원인별로 세고 그림 2~4를 그리는 코드
   draw_examples.py        기판 사진이 들어간 그림 0, 5~10을 만드는 코드
-  logs/                   실행 9번의 결과와 분석 표
+  logs/                   실행 9번의 결과, 사진별 예측 상자, 사진을 나눈 목록, 분석 표
   figures/                그림 11장
 ```
