@@ -89,6 +89,15 @@ def thick(i, b, extra):                                         # extra: 구리�
 S = N[N.cls == "short"]; S = S.assign(bridge=[thick(a.image, GT[a.image][a.k][1:], True) for a in S.itertuples()], where=np.where(S.group == "group90100", "90100", "나머지 세 묶음"))
 show("short recall: 이어 붙은 부분의 두께별 (%, 불량 수는 시드 3개 합)", S.groupby(["where", pd.cut(S.bridge, [-1, 5, 7, 9, 99], labels=["5 이하", "5~7", "7~9", "9 초과"]), "frac"], observed=True).hit.agg(lambda v: f"{v.mean() * 100:.1f} ({len(v)})").unstack()[FRACS])
 
+# short 둘레가 얼마나 복잡한지: 정상 사진에서 상자 둘레 30픽셀까지 잘랐을 때 서로 떨어진 검은 조각(배선, 패드)의 수. 20픽셀보다 작은 점은 뺀다
+def pieces(i, b, m=30):
+    c = (cv2.imread(PATH[i] + "_temp.jpg", 0) < 128)[max(0, b[1] - m):b[3] + m, max(0, b[0] - m):b[2] + m].astype(np.uint8)
+    return int((cv2.connectedComponentsWithStats(c, connectivity=8)[2][1:, 4] >= 20).sum())
+one = S[(S.frac == 100) & (S.seed == 42)]; S = S.merge(one[["image", "k"]].assign(pieces=[pieces(a.image, GT[a.image][a.k][1:]) for a in one.itertuples()]), on=["image", "k"])
+print("\nshort 둘레 조각 수 평균:", S[S.seed == 42].drop_duplicates(["image", "k"]).groupby("group").pieces.mean().round(1).to_dict())
+S["few"] = pd.cut(S.pieces, [-1, 3, 5, 99], labels=["3개 이하", "4~5개", "6개 이상"])
+show("short recall: 둘레 조각 수별 (%, 괄호는 short 수)", S.groupby(["where", "few", "frac"], observed=True).hit.agg(lambda v: f"{v.mean() * 100:.1f} ({len(v) // 3})").unstack()[FRACS])
+
 # 불량 사진의 헛경보마다, 짝이 되는 정상 사진의 같은 자리에도 같은 종류의 예측이 있는지 (900장)
 def twin(a):
     c = max([q[1] for q in P[a.frac, a.seed]["test_temp"].get(a.image, []) if NAMES[q[0]] == a.cls and iou((a.x1, a.y1, a.x2, a.y2), q[2:]) >= .33], default=0)

@@ -7,6 +7,7 @@
   figures/6_not_same_place.png          같은 자리인데 한쪽 사진에서만 울린 헛경보
   figures/7_real_vs_false.png           진짜 불량과 헛경보를 정상 사진과 견주기
   figures/8_examples.png                틀린 자리 예시 (놓친 short, 헛경보, 종류 틀림)
+  figures/9_board_groups.png            처음 보는 기판 네 묶음의 정상 사진
 """
 import random
 import cv2, matplotlib; matplotlib.use("Agg")
@@ -126,3 +127,12 @@ fig.tight_layout(rect=(0, 0, 1, .94), h_pad=4.2, w_pad=.6)
 for k, t in enumerate(("A. Real shorts missed by all 3 seeds (900 training images)", "B. False alarms on normal photos, next to the most similar real defect the model found", "C. Open and mousebite mixed up (left two, 90 training images), and a missed spur from group44000 (right)")):
     fig.text(.008, axes[k, 0].get_position().y1 + .028, t, fontsize=12, color=TEXT, weight="bold")
 fig.text(.008, .985, "Green = real defect. Red dashed = what the model said, with its confidence. Images: DeepPCB (Tang et al.)", fontsize=10, color=MUTED, va="top"); save(fig, "8_examples.png")
+
+# ---------- 9. 처음 보는 기판 네 묶음: 이름순으로 1/4, 2/4, 3/4 자리에 있는 정상 사진 (골라 담지 않으려고 자리를 정해 둔다) ----------
+gs = ["group12000", "group12100", "group12300", "group90100"]; fig, axes = plt.subplots(3, 4, figsize=(12, 9.8))
+for n, g in enumerate(gs):
+    c = sorted(i for i in new if grp[i] == g)
+    for k in (0, 1, 2):
+        ax = axes[k, n]; ax.imshow(img(c[len(c) * (k + 1) // 4], True), cmap="gray", vmin=0, vmax=255); ax.set_xticks([]); ax.set_yticks([])
+    axes[0, n].set_title(f"{g[5:]} ({len(c)} photos)", fontsize=13, loc="left", color=RED if g == "group90100" else TEXT)
+fig.text(.008, .012, "Normal photos of the four unseen board groups. Images: DeepPCB (Tang et al.)", fontsize=10, color=MUTED); fig.tight_layout(rect=(0, .035, 1, 1)); save(fig, "9_board_groups.png")
