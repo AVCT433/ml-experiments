@@ -8,6 +8,7 @@
   figures/7_real_vs_false.png           진짜 불량과 헛경보를 정상 사진과 견주기
   figures/8_examples.png                틀린 자리 예시 (놓친 short, 헛경보, 종류 틀림)
   figures/9_board_groups.png            처음 보는 기판 네 묶음의 정상 사진
+  figures/10_crowding.png               둘레가 복잡한 정도만으로 설명되지 않는 short
 """
 import random
 import cv2, matplotlib; matplotlib.use("Agg")
@@ -136,3 +137,21 @@ for n, g in enumerate(gs):
         ax = axes[k, n]; ax.imshow(img(c[len(c) * (k + 1) // 4], True), cmap="gray", vmin=0, vmax=255); ax.set_xticks([]); ax.set_yticks([])
     axes[0, n].set_title(f"{g[5:]} ({len(c)} photos)", fontsize=13, loc="left", color=RED if g == "group90100" else TEXT)
 fig.text(.008, .012, "Normal photos of the four unseen board groups. Images: DeepPCB (Tang et al.)", fontsize=10, color=MUTED); fig.tight_layout(rect=(0, .035, 1, 1)); save(fig, "9_board_groups.png")
+
+# ---------- 10. 둘레가 복잡한 정도만으로 설명되지 않는 short: 조건에 맞는 것을 이름순으로 늘어놓고 1/6, 3/6, 5/6 자리를 쓴다 ----------
+def pieces(i, b, m=30):                                        # analyze_errors.py 와 같은 방법
+    c = (img(i, True) < 128)[max(0, b[1] - m):b[3] + m, max(0, b[0] - m):b[2] + m].astype(np.uint8); return int((cv2.connectedComponentsWithStats(c, connectivity=8)[2][1:, 4] >= 20).sum())
+A, B = [], []
+for i in sorted(new):
+    for t in GT[i]:
+        if t[0] == 1:
+            near = [[q for q in pred(100, s, i) if iou(t[1:], q[2:]) >= .33] for s in (42, 43, 44)]; p = pieces(i, t[1:])
+            if grp[i] != "group90100" and p >= 6 and all(any(q[0] == 1 for q in n) for n in near): A.append((i, t[1:], p))
+            if grp[i] == "group90100" and p <= 3 and not any(near): B.append((i, t[1:], p))
+print("그림 10: 복잡해도 모두 찾음", len(A), "| 90100, 덜 복잡한데 모두 놓침", len(B)); fig, axes = plt.subplots(2, 6, figsize=(15, 6.8))
+for r, (Z, col, word) in enumerate(((A, GREEN, "Found by all 3"), (B, RED, "Missed by all 3"))):
+    for n in range(3):
+        i, b, p = Z[int((n + .5) * len(Z) / 3)]; show(axes[r, 2 * n], img(i), b, f"{word} ({p} pieces nearby)", [("short", *b)], color=col); show(axes[r, 2 * n + 1], img(i, True), b, "Normal photo, same place")
+fig.tight_layout(rect=(0, 0, 1, .9), h_pad=4)
+for r, t in enumerate(("A. Other groups: crowded, but the short was found", "B. Group 90100: not crowded, but the short was missed")): fig.text(.008, axes[r, 0].get_position().y1 + .042, t, fontsize=12, color=TEXT, weight="bold")
+fig.text(.008, .985, "900 training images. Pieces = separate black shapes within 30 pixels of the box, counted on the normal photo. Images: DeepPCB (Tang et al.)", fontsize=10, color=MUTED, va="top"); save(fig, "10_crowding.png")

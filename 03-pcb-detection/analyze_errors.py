@@ -98,6 +98,28 @@ print("\nshort 둘레 조각 수 평균:", S[S.seed == 42].drop_duplicates(["ima
 S["few"] = pd.cut(S.pieces, [-1, 3, 5, 99], labels=["3개 이하", "4~5개", "6개 이상"])
 show("short recall: 둘레 조각 수별 (%, 괄호는 short 수)", S.groupby(["where", "few", "frac"], observed=True).hit.agg(lambda v: f"{v.mean() * 100:.1f} ({len(v) // 3})").unstack()[FRACS])
 
+# short 가 메운 틈의 너비: 정상 사진의 정답 상자 안에서, 서로 떨어진 두 조각 사이의 가장 좁은 흰 부분 (픽셀). 조각이 하나뿐이면 재지 못한다
+def gap(path, b):
+    c = (cv2.imread(path + "_temp.jpg", 0) < 128)[max(0, b[1]):b[3], max(0, b[0]):b[2]].astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(c, connectivity=8); ids = [k for k in range(1, n) if st[k, 4] >= 20]; o = []
+    for k in ids:
+        d = cv2.distanceTransform((lab != k).astype(np.uint8), cv2.DIST_L2, 5); o += [d[lab == j].min() - 1 for j in ids if j > k]
+    return min(o) if o else np.nan
+one = one.assign(gap=[gap(PATH[a.image], GT[a.image][a.k][1:]) for a in one.itertuples()]); S = S.merge(one[["image", "k", "gap"]], on=["image", "k"])
+print("\n틈을 재지 못한 short:", one[one.gap.isna()].groupby("group").size().to_dict(), "| 틈 4픽셀 이하:", one[one.gap <= 4].groupby("group").size().to_dict())
+S["narrow"] = np.where(S.gap <= 4, "틈 4 이하", "그보다 넓음"); pct = lambda v: f"{v.mean() * 100:.1f} ({len(v) // 3})"
+show("short recall: 틈의 너비별 (%, 괄호는 short 수)", S.groupby(["where", "narrow", "frac"]).hit.agg(pct).unstack()[FRACS])
+show("90100 의 short recall: 틈과 둘레 조각 수를 함께 (900장)", S[(S.frac == 100) & (S["where"] == "90100")].groupby(["narrow", "few"], observed=True).hit.agg(pct).unstack())
+b9 = S[(S.frac == 100) & (S.seed == 42) & (S["where"] == "90100")]; print("90100 에서 메운 두께 5 이하:", (b9.bridge <= 5).sum(), "| 그중 틈 4 이하:", ((b9.bridge <= 5) & (b9.gap <= 4)).sum())
+tr, n4 = 0, 0                                                   # 학습 900장의 short 에는 좁은 틈이 얼마나 있나
+for l in open(PCB / "trainval.txt"):
+    if l.strip() and part.get(l.split()[0].split("/")[-1][:-4]) == "train":
+        i, b = l.split()
+        for q in open(PCB / b):
+            q = list(map(int, q.replace(",", " ").split()))
+            if q and q[4] == 2: tr += 1; n4 += gap(str(PCB / i[:-4]), q) <= 4
+print(f"학습 900장의 short {tr}개 중 틈 4픽셀 이하 {n4}개")
+
 # 불량 사진의 헛경보마다, 짝이 되는 정상 사진의 같은 자리에도 같은 종류의 예측이 있는지 (900장)
 def twin(a):
     c = max([q[1] for q in P[a.frac, a.seed]["test_temp"].get(a.image, []) if NAMES[q[0]] == a.cls and iou((a.x1, a.y1, a.x2, a.y2), q[2:]) >= .33], default=0)
