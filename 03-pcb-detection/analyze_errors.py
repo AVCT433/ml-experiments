@@ -89,6 +89,13 @@ def thick(i, b, extra):                                         # extra: 구리�
 S = N[N.cls == "short"]; S = S.assign(bridge=[thick(a.image, GT[a.image][a.k][1:], True) for a in S.itertuples()], where=np.where(S.group == "group90100", "90100", "나머지 세 묶음"))
 show("short recall: 이어 붙은 부분의 두께별 (%, 불량 수는 시드 3개 합)", S.groupby(["where", pd.cut(S.bridge, [-1, 5, 7, 9, 99], labels=["5 이하", "5~7", "7~9", "9 초과"]), "frac"], observed=True).hit.agg(lambda v: f"{v.mean() * 100:.1f} ({len(v)})").unstack()[FRACS])
 
+# 불량 사진의 헛경보마다, 짝이 되는 정상 사진의 같은 자리에도 같은 종류의 예측이 있는지 (900장)
+def twin(a):
+    c = max([q[1] for q in P[a.frac, a.seed]["test_temp"].get(a.image, []) if NAMES[q[0]] == a.cls and iou((a.x1, a.y1, a.x2, a.y2), q[2:]) >= .33], default=0)
+    return "정상에서도 경보" if c >= thr[a.frac, a.seed] else "기준선 아래 예측만" if c > 0 else "예측 없음"
+D = FN[(FN.photo == "defect") & (FN.frac == 100)]; D = D.assign(normal=[twin(a) for a in D.itertuples()])
+show("불량 사진의 헛경보와 짝 정상 사진 비교 (900장, 시드 3개 합)", D.groupby(["cls", "normal"]).size().unstack(fill_value=0).reindex(NAMES)); print("합", D.normal.value_counts().to_dict())
+
 # ---------- 3. 그림 ----------
 def clean(ax, sides=("top", "right", "left", "bottom")):
     ax.tick_params(length=0)
