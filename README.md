@@ -29,7 +29,9 @@
   pcb_yolo_kaggle.ipynb   Kaggle에 올려 돌리는 노트북
   pcb_yolo_kaggle.py      노트북과 같은 코드
   analyze_types.py        종류별 recall과 혼동표를 만드는 코드
-  plot_results.py         표의 숫자를 찍고 그림을 그리는 코드
-  logs/summary.csv        실행 9번의 결과
-  figures/                그림
+  plot_results.py         표의 숫자를 찍고 그림 1을 그리는 코드
+  analyze_errors.py       틀린 것을 원인별로 세고 그림 2~4를 그리는 코드
+  draw_examples.py        기판 사진이 들어간 그림 0, 5~10을 만드는 코드
+  logs/                   실행 9번의 결과와 분석 표
+  figures/                그림 11장
 ```
