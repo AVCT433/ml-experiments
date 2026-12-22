@@ -6,6 +6,7 @@
 |---|---|---|---|
 | 01 | [LoRA 논문 재현](01-lora-reproduction/) | 파라미터 0.24%만 학습해도 전체 학습과 비슷한가? (RoBERTa-base, SST-2) | LoRA 20에폭 94.50%, 전체 학습 2에폭 94.61% |
 | 02 | [LoRA 붙이는 위치 비교](02-lora-placement/) | query·value 말고 다른 선형층에도 붙이면 정확도가 달라지나? (RoBERTa-base, SST-2) | 20에폭 마지막 정확도 평균 94.04~94.57% (5설정, 시드 3개씩) |
+| 03 | [학습 사진 줄이기](03-pcb-detection/) | 학습 사진을 900장에서 270장, 90장으로 줄이면 처음 보는 기판에서 불량을 얼마나 더 놓칠까? (YOLOv8s, DeepPCB) | 돌리기 전 |
 
 새 실험의 보고서는 [보고서 템플릿](REPORT_TEMPLATE.md)을 복사해서 쓴다.
 
@@ -23,4 +24,8 @@
   lora_placement_kaggle.py  Kaggle 코드 (학습 부분은 Colab과 같음, /kaggle/working 에 저장)
   plot_results.py           기록으로 그래프 그리는 코드 (Colab, Kaggle 둘 다)
   figures/                  그래프 5장과 에폭별 정확도 표(epoch_table.csv)
+03-pcb-detection/
+  README.md               실험 보고서 (돌리기 전)
+  pcb_yolo_kaggle.ipynb   Kaggle에 올려 돌리는 노트북
+  pcb_yolo_kaggle.py      노트북과 같은 코드
 ```
