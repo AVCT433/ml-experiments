@@ -28,4 +28,5 @@
   README.md               실험 보고서 (돌리기 전)
   pcb_yolo_kaggle.ipynb   Kaggle에 올려 돌리는 노트북
   pcb_yolo_kaggle.py      노트북과 같은 코드
+  analyze_types.py        종류별 recall과 혼동표를 만드는 코드
 ```
