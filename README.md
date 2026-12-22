@@ -7,6 +7,8 @@
 | 01 | [LoRA 논문 재현](01-lora-reproduction/) | 파라미터 0.24%만 학습해도 전체 학습과 비슷한가? (RoBERTa-base, SST-2) | LoRA 20에폭 94.50%, 전체 학습 2에폭 94.61% |
 | 02 | [LoRA 붙이는 위치 비교](02-lora-placement/) | query·value 말고 다른 선형층에도 붙이면 정확도가 달라지나? (RoBERTa-base, SST-2) | 20에폭 마지막 정확도 평균 94.04~94.57% (5설정, 시드 3개씩) |
 
+새 실험의 보고서는 [보고서 템플릿](REPORT_TEMPLATE.md)을 복사해서 쓴다.
+
 ## 폴더 구조
 
 ```
