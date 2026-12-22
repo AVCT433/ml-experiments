@@ -3,7 +3,7 @@
 - **날짜:** 2026-12-19~21
 - **환경:** Google Colab, T4 GPU 1개. Colab 런타임이 끊겨서 12월 20일에 남은 실행을 Kaggle(T4 1개)에서 이어 돌릴 수 있게 코드를 나눔
 - **이어지는 실험:** [01. LoRA 논문 재현](../01-lora-reproduction/)
-- **코드:** [`lora_placement_colab.py`](lora_placement_colab.py) (01과 같은 직접 구현 LoRA 층, 붙이는 곳만 바꿀 수 있게 함, 학습 중 기록을 CSV로 남김), [`lora_placement_kaggle.py`](lora_placement_kaggle.py) (같은 학습 코드의 Kaggle판, 저장 위치만 다름), [`plot_results.py`](plot_results.py) (기록으로 그래프 그리기)
+- **코드:** [`lora_placement_colab.py`](lora_placement_colab.py) (01과 같이 PEFT 라이브러리 없이 구현한 LoRA 층, 코드는 AI의 도움을 받아 씀, 붙이는 곳만 바꿀 수 있게 함, 학습 중 기록을 CSV로 남김), [`lora_placement_kaggle.py`](lora_placement_kaggle.py) (같은 학습 코드의 Kaggle판, 저장 위치만 다름), [`plot_results.py`](plot_results.py) (기록으로 그래프 그리기)
 - **상태:** 20에폭, 5설정 × 시드 3개 = 15번 실행 모두 끝남 (12월 21일). 결과는 6번
 
 ## 세 줄 요약

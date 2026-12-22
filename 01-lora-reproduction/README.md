@@ -3,11 +3,11 @@
 - **날짜:** 2026-12-18
 - **환경:** Google Colab, T4 GPU 1개
 - **논문:** Hu et al., 2021, [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685)
-- **코드:** [`lora_sst2.py`](lora_sst2.py) (PEFT 없이 LoRA 층을 직접 구현)
+- **코드:** [`lora_sst2.py`](lora_sst2.py) (PEFT 라이브러리 없이 LoRA 층을 구현, 코드는 AI의 도움을 받아 씀)
 
 ## 세 줄 요약
 
-1. RoBERTa-base와 SST-2로 전체 학습과 LoRA(r=8, query·value)를 직접 구현해 비교했다.
+1. RoBERTa-base와 SST-2로 전체 학습과 LoRA(r=8, query·value)를 PEFT 라이브러리 없이 구현해 비교했다.
 2. LoRA는 전체 파라미터의 0.71%(LoRA만은 0.24%)만 학습하고도 20에폭에서 94.50%가 나와, 2에폭 전체 학습(94.61%)과 한 문장 차이였다.
 3. 2에폭에서 LoRA가 1%p 넘게 낮았던 것은 학습이 부족했기 때문으로 보인다. 시드 하나로는 0.7%p 안쪽의 차이를 우연과 가를 수 없다는 것도 알게 됐다.
 
