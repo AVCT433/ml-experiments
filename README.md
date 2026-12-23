@@ -41,5 +41,8 @@
   pcb_template_kaggle.py      노트북과 같은 코드
   analyze_template.py         틀린 것을 다시 세고 그림 0-3과 1~11을 그리는 코드
   logs/                       실행 12번의 결과, 사진별 예측 상자, 사진을 나눈 목록, 분석 표
-  figures/                    그림 18장
+  figures/                    그림 19장
+tools/
+  tide.py                     저장한 예측으로 TIDE와 confusion matrix를 재는 코드 (03, 04에서 쓴다)
+  README.md                   실험마다 돌리는 명령
 ```
