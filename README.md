@@ -39,7 +39,7 @@
   README.md                   실험 보고서
   pcb_template_kaggle.ipynb   Kaggle에 올려 돌리는 노트북
   pcb_template_kaggle.py      노트북과 같은 코드
-  analyze_template.py         틀린 것을 다시 세고 그림 0-1과 1~11을 그리는 코드
+  analyze_template.py         틀린 것을 다시 세고 그림 0-3과 1~11을 그리는 코드
   logs/                       실행 12번의 결과, 사진별 예측 상자, 사진을 나눈 목록, 분석 표
-  figures/                    그림 13장
+  figures/                    그림 18장
 ```

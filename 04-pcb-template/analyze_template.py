@@ -293,7 +293,7 @@ h, l = axes[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower left", n
 
 fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.9)); c = photo("90100022", False)[300:480, 460:640]
 for ax, v in zip(axes, (1, .8, .6)): ax.imshow((c * v).astype(np.uint8), cmap="gray", vmin=0, vmax=255); ax.set_xticks([]); ax.set_yticks([]); ax.set_title("Original" if v == 1 else f"Brightness x{v}", loc="left", fontsize=11)
-fig.text(.99, .015, "Image: DeepPCB (Tang et al.)", ha="right", color=MUTED, fontsize=9); fig.tight_layout(rect=(0, .04, 1, 1)); save(fig, "0b_brightness.png")
+fig.text(.99, .015, "Image: DeepPCB (Tang et al.)", ha="right", color=MUTED, fontsize=9); fig.tight_layout(rect=(0, .04, 1, 1)); save(fig, "0d_brightness.png")
 
 fig, axes = plt.subplots(2, 3, figsize=(10.5, 7.5))        # 셋 다 900장 모델이 실제로 울린 헛경보: 03 시드 44, 넣음 시드 42, 넣음 시드 44
 def alarm(a, s, i, x): q = F[(F.arm == a) & (F.frac == 100) & (F.seed == s) & (F.image == i)]; z = q.iloc[(q.x1 - x).abs().argmin()]; return (z.x1, z.y1, z.x2, z.y2)
@@ -303,3 +303,32 @@ axes[0, 0].set_ylabel("Normal photo", fontsize=11); axes[1, 0].set_ylabel("Inspe
 print("\n정답이 없는데 불량처럼 보이는 세 자리를 같은 종류로 부른 모델 수 (모델 3개씩)")
 for i, x, t in (("90100026", 325, "open"), ("12100164", 196, "short"), ("90100011", 280, "spur")):
     b = alarm("with", 42, i, x); q = F[(F.image == i) & (F.type == t)]; q = q[[iou((z.x1, z.y1, z.x2, z.y2), b) > .2 for z in q.itertuples()]]; print(f"  {i} {t}:", {f"{f * 9}장 {a}": int(q[(q.arm == a) & (q.frac == f)].seed.nunique()) for f in FRACS for a in ("03", *ARMS)})
+
+# ---------- 6. 상자가 작은 것은 불량만 정밀하게 잡아서인가 (6-2) ----------
+side = lambda b: np.sqrt((b[2] - b[0]) * (b[3] - b[1]))
+def near(k):                                                   # 정답과 가운데가 8픽셀 안으로 맞는 예측 상자: {(사진, 정답 순서): 상자}
+    o = {}
+    for i in new:
+        q = over(k, i)
+        for n, g in enumerate(GT[i] if q else []):
+            d = [max(abs((p[2] + p[4] - g[1] - g[3]) / 2), abs((p[3] + p[5] - g[2] - g[4]) / 2)) for p in q]; j = int(np.argmin(d))
+            if d[j] <= 8: o[i, n] = np.array(q[j][2:], float)
+    return o
+def lump(i, n):                                                # 정답 상자 안에서 두 사진이 다른 가장 큰 덩어리. 얇은 선 가장자리는 먼저 지운다
+    x1, y1, x2, y2 = map(int, GT[i][n][1:]); m = ((photo(i) > 127) != (photo(i, True) > 127)).astype(np.uint8)
+    c, l, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))[y1:y2, x1:x2])
+    if c < 2 or st[1:, 4].max() < 20: return None
+    ys, xs = np.nonzero(l == 1 + st[1:, 4].argmax()); return ys + y1, xs + x1
+keys = [(a, 100, s) for a in ("03", "without", "with") for s in SEEDS]; O = {k: near(k) for k in keys}; both = sorted(set.intersection(*[set(o) for o in O.values()])); L = {c: lump(*c) for c in both}; use = [c for c in both if L[c] is not None]
+gt = np.array([GT[i][n][1:] for i, n in use], float); gs = np.array([side(b) for b in gt]); ls = np.array([side((L[c][1].min(), L[c][0].min(), L[c][1].max() + 1, L[c][0].max() + 1)) for c in use])
+print(f"\n상자와 불량 덩어리 (900장): 9개 모델이 모두 찾은 불량 {len(both)}개 중 덩어리를 잴 수 있던 {len(use)}개. 덩어리는 정답 상자의 {np.median(ls / gs) * 100:.0f}% (한 변)")
+bins = pd.qcut(gs, 12, labels=False, duplicates="drop"); small, large = np.zeros(len(gs), bool), np.zeros(len(gs), bool)
+for b in np.unique(bins): q = np.quantile(ls[bins == b], [1 / 3, 2 / 3]); small |= (bins == b) & (ls <= q[0]); large |= (bins == b) & (ls > q[1])
+print(f"  정답 상자 크기가 비슷한 것끼리 모아 불량이 작은 3분의 1과 큰 3분의 1: 덩어리 {ls[small].mean():.1f} / {ls[large].mean():.1f} 픽셀, 정답 상자 {gs[small].mean():.1f} / {gs[large].mean():.1f} 픽셀")
+def line(name, bx):
+    ps = np.array([side(b) for b in bx]); y = [((L[c][0] >= b[1] - .5) & (L[c][0] < b[3] + .5) & (L[c][1] >= b[0] - .5) & (L[c][1] < b[2] + .5)).mean() for b, c in zip(bx, use)]
+    return {"": name, "상자/정답": np.median(ps / gs), "상자/덩어리": np.median(ps / ls), "크기 상관": np.corrcoef(ps / gs, ls / gs)[0, 1], "불량 작을 때 상자": ps[small].mean(), "불량 클 때 상자": ps[large].mean(), "10% 넘게 잘림": sum(v < .9 for v in y), "한쪽에서 줄어든 픽셀": np.median((bx - gt) * [1, 1, -1, -1])}
+rows = [line(f"{a} {s}", np.array([O[a, f, s][c] for c in use])) for a, f, s in keys]
+for s in SEEDS:                                                # 견줘 볼 것: 03 의 상자를 불량을 보지 않고 네 쪽에서 똑같은 픽셀만큼 줄여 뺌과 같은 크기로 만든다
+    b, w = np.array([O["03", 100, s][c] for c in use]), np.array([O["without", 100, s][c] for c in use]); d = np.median([(side(x) - side(z)) / 2 for x, z in zip(b, w)]); rows.append(line(f"03 {s} 네 쪽을 {d:.1f}픽셀씩 줄임", b + np.array([d, d, -d, -d])))
+print(pd.DataFrame(rows).round(2).to_string(index=False))
