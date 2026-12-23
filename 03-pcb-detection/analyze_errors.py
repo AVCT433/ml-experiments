@@ -49,7 +49,7 @@ def at(f, by, v, get):                                         # by 가 v 일 �
     return f"{np.mean(o):.1f} ({min(o):.1f}~{max(o):.1f})"
 print("precision 95%일 때 recall:", {f: at(f, "precision", 95, "recall") for f in FRACS}); print("recall 90%일 때 precision:", {f: at(f, "recall", 90, "precision") for f in FRACS})
 
-# ---------- 2. 불량 하나하나, 헛경보 하나하나 ----------
+# ---------- 2. 불량 하나하나, 배경 FP 하나하나 ----------
 G, F = [], []
 for (f, s), p in P.items():
     for i in tests:
@@ -78,7 +78,7 @@ for nm, x in (("처음 보는 기판에서 90100 을 뺀 recall", G[(G.part == "
 N = G[G.part == "test_new"]; S = N[(N.cls == "short") & (N.state == "miss")]
 show("놓친 short: 같은 종류 예측이 있었지만 기준선 아래 / 아예 없음 (시드 3개 합)", S.assign(why=np.where(S.low > 0, "기준선 아래", "예측 없음")).groupby(["frac", "why"]).size().unstack())
 show("긴 변의 중앙값 (픽셀)", N[(N.frac == 100) & (N.seed == 42)].groupby("cls").side.median().to_frame().T)
-FN = F[F.part == "test_new"]; show("헛경보 (시드 3개 합)", FN.groupby(["photo", "frac", "cls"]).size().unstack(fill_value=0)[NAMES]); show("short 헛경보의 묶음", FN[FN.cls == "short"].groupby(["photo", "frac", "group"]).size().unstack(fill_value=0))
+FA = F[F.part == "test_new"]; show("배경 FP (시드 3개 합)", FA.groupby(["photo", "frac", "cls"]).size().unstack(fill_value=0)[NAMES]); show("short 배경 FP의 묶음", FA[FA.cls == "short"].groupby(["photo", "frac", "group"]).size().unstack(fill_value=0))
 
 # 짝이 되는 정상 사진과 실제로 얼마나 다른지 (상자 안에서 값이 달라진 부분의 가장 두꺼운 곳, 픽셀)
 PATH = {l.split()[0].split("/")[-1][:-4]: str(PCB / l.split()[0][:-4]) for l in open(PCB / "test.txt") if l.strip()}; IMG = {}
@@ -120,12 +120,12 @@ for l in open(PCB / "trainval.txt"):
             if q and q[4] == 2: tr += 1; n4 += gap(str(PCB / i[:-4]), q) <= 4
 print(f"학습 900장의 short {tr}개 중 틈 4픽셀 이하 {n4}개")
 
-# 불량 사진의 헛경보마다, 짝이 되는 정상 사진의 같은 자리에도 같은 종류의 예측이 있는지 (900장)
+# 불량 사진의 배경 FP마다, 짝이 되는 정상 사진의 같은 자리에도 같은 종류의 예측이 있는지 (900장)
 def twin(a):
     c = max([q[1] for q in P[a.frac, a.seed]["test_temp"].get(a.image, []) if NAMES[q[0]] == a.cls and iou((a.x1, a.y1, a.x2, a.y2), q[2:]) >= .33], default=0)
-    return "정상에서도 경보" if c >= thr[a.frac, a.seed] else "기준선 아래 예측만" if c > 0 else "예측 없음"
-D = FN[(FN.photo == "defect") & (FN.frac == 100)]; D = D.assign(normal=[twin(a) for a in D.itertuples()])
-show("불량 사진의 헛경보와 짝 정상 사진 비교 (900장, 시드 3개 합)", D.groupby(["cls", "normal"]).size().unstack(fill_value=0).reindex(NAMES)); print("합", D.normal.value_counts().to_dict())
+    return "정상에서도 배경 FP" if c >= thr[a.frac, a.seed] else "기준선 아래 예측만" if c > 0 else "예측 없음"
+D = FA[(FA.photo == "defect") & (FA.frac == 100)]; D = D.assign(normal=[twin(a) for a in D.itertuples()])
+show("불량 사진의 배경 FP와 짝 정상 사진 비교 (900장, 시드 3개 합)", D.groupby(["cls", "normal"]).size().unstack(fill_value=0).reindex(NAMES)); print("합", D.normal.value_counts().to_dict())
 
 # ---------- 3. 그림 ----------
 def clean(ax, sides=("top", "right", "left", "bottom")):
@@ -139,7 +139,7 @@ for c in order:
     ax.text(-4.6, y + 1, f"{c}\nn = {n[c]}", ha="right", va="center", color=TEXT, fontsize=12, linespacing=1.5)
     for f in FRACS:
         a, b = e.loc[(c, f), "miss"], e.loc[(c, f), "wrong"]
-        ax.barh(y, a, .78, color=BLUE, label="Missed (no alarm there)" if y == 0 else None); ax.barh(y, b, .78, left=a, color=ORANGE, edgecolor="white", linewidth=1.2, label="Found, but called another type" if y == 0 else None)
+        ax.barh(y, a, .78, color=BLUE, label="Missed (nothing called there)" if y == 0 else None); ax.barh(y, b, .78, left=a, color=ORANGE, edgecolor="white", linewidth=1.2, label="Found, but called another type" if y == 0 else None)
         ax.text(a + b + .4, y, f"{a + b:.1f}%", va="center", color=TEXT, fontsize=10.5, bbox=dict(fc="white", ec="none", pad=1)); tick.append((y, SIZE[f].split()[0])); y += 1
     y += .7
 ax.set_yticks(*zip(*tick)); ax.invert_yaxis(); ax.set_xlim(0, 32); ax.set_xticks(range(0, 31, 5), [f"{v}%" for v in range(0, 31, 5)]); ax.grid(axis="x", color=GRID); ax.set_axisbelow(True); clean(ax)
@@ -157,13 +157,13 @@ for ax, f in zip(axes, (100, 10)):
         if void[i, j]: continue
         if ok[i, j]: ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, color="#ededed", lw=0))
         ax.text(j, i, f"{v:.0f}" if ok[i, j] else "·" if v == 0 else f"{v:.1f}", ha="center", va="center", color=MUTED if ok[i, j] or v == 0 else "white" if v > 25 else TEXT, fontsize=12)
-    ax.set_xticks(range(7), NAMES + ["(missed)"]); ax.set_yticks(range(7), NAMES + ["(no defect:\nfalse alarm)"]); ax.tick_params(colors=TEXT); ax.xaxis.tick_top(); clean(ax)
+    ax.set_xticks(range(7), NAMES + ["(missed)"]); ax.set_yticks(range(7), NAMES + ["(background\nFP)"]); ax.tick_params(colors=TEXT); ax.xaxis.tick_top(); clean(ax)
     ax.set_xticks(np.arange(-.5, 7), minor=True); ax.set_yticks(np.arange(-.5, 7), minor=True); ax.grid(which="minor", color="white", lw=2); ax.tick_params(which="minor", length=0)
     ax.axhline(5.5, color=MUTED, lw=1); ax.axvline(5.5, color=MUTED, lw=1); ax.set_title(f"Trained on {SIZE[f]}", loc="left", fontsize=13, pad=30); ax.set_ylabel("Real type"); ax.set_xlabel("What the model said (top labels)")
 fig.suptitle("Confusion table: average count per run. Grey = correct. Darker blue = more mistakes", x=.01, ha="left", fontsize=13); fig.tight_layout(rect=(0, 0, 1, .97)); fig.savefig(FIG / "3_confusion.png", dpi=150)
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.6), sharey=True); COL = {100: "#0e3d7e", 30: "#338ced", 10: "#84b9f3"}
-for ax, k, title in zip(axes, ("recall", "precision"), ("Recall (defects found)", "Precision (alarms that are real)")):
+for ax, k, title in zip(axes, ("recall", "precision"), ("Recall (defects found)", "Precision (calls that are real)")):
     for f in FRACS:
         v = m[k][f]; ax.plot(v.index, v, color=COL[f], lw=2, label=SIZE[f])
         q = sw[(sw.frac == f) & sw.chosen]; ax.plot(q.threshold, q[k], "o", ms=7, color=COL[f], mec="white", mew=1.2, zorder=3)

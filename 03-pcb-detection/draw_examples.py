@@ -3,10 +3,10 @@
   python draw_examples.py logs DeepPCB
 
   figures/0_defect_types.png            불량 종류별 예시 (정상 사진과 불량 사진 짝)
-  figures/5_two_photos.png              헛경보를 두 종류의 사진에서 따로 센다
-  figures/6_not_same_place.png          같은 자리인데 한쪽 사진에서만 울린 헛경보
-  figures/7_real_vs_false.png           진짜 불량과 헛경보를 정상 사진과 견주기
-  figures/8_examples.png                틀린 자리 예시 (놓친 short, 헛경보, 종류 틀림)
+  figures/5_two_photos.png              배경 FP를 두 종류의 사진에서 따로 센다
+  figures/6_not_same_place.png          같은 자리인데 한쪽 사진에서만 나온 배경 FP
+  figures/7_real_vs_false.png           진짜 불량과 배경 FP를 정상 사진과 견주기
+  figures/8_examples.png                틀린 자리 예시 (놓친 short, 배경 FP, 종류 틀림)
   figures/9_board_groups.png            처음 보는 기판 네 묶음의 정상 사진
   figures/10_crowding.png               둘레가 복잡한 정도만으로 설명되지 않는 short
 """
@@ -60,8 +60,8 @@ for k in range(6):
 fig.suptitle("Six defect types. Each pair: the same place on the normal photo and on the photo with a defect. Images: DeepPCB (Tang et al.)", x=.01, ha="left", fontsize=10, color=MUTED)
 fig.tight_layout(rect=(0, 0, 1, .985)); save(fig, "0_defect_types.png")
 
-# ---------- 5. 헛경보를 두 종류의 사진에서 따로 센다 ----------
-def pick():                                                    # 진짜 불량은 모두 찾고, 두 사진에서 헛경보가 하나씩만 울린 사진 중 불량이 가장 적은 것
+# ---------- 5. 배경 FP를 두 종류의 사진에서 따로 센다 ----------
+def pick():                                                    # 진짜 불량은 모두 찾고, 두 사진에서 배경 FP가 하나씩만 나온 사진 중 불량이 가장 적은 것
     o = []
     for s in (42, 43, 44):
         for i in new:
@@ -72,13 +72,13 @@ s, i, f, n = pick(); print("그림 5:", i, "시드", s, said(f), said(n))
 fig, axes = plt.subplots(1, 2, figsize=(12, 6.9))
 for ax, m, title, g, r in ((axes[0], img(i), "1. Photo with defects", GT[i], f), (axes[1], img(i, True), "2. Normal photo of the same place (no defects)", [], n)):
     ax.imshow(m, cmap="gray", vmin=0, vmax=255); ax.set_xticks([]); ax.set_yticks([]); ax.set_title(title, fontsize=14, loc="left", color=TEXT)
-    for boxes, col, lab in ((g, GREEN, lambda q: "real " + NAMES[q[0]]), (r, RED, lambda q: f'false alarm: "{NAMES[q[0]]}"')):
+    for boxes, col, lab in ((g, GREEN, lambda q: "real " + NAMES[q[0]]), (r, RED, lambda q: f'background FP: "{NAMES[q[0]]}"')):
         for q in boxes:
             x1, y1, x2, y2 = q[-4:]; ax.add_patch(plt.Rectangle((x1 - 6, y1 - 6), x2 - x1 + 12, y2 - y1 + 12, fill=False, ec=col, lw=2.6))
             ax.text(min(max(x1 - 6, 4), 470), y1 - 12 if y1 > 40 else y2 + 26, lab(q), color="white", fontsize=9.5, bbox=dict(fc=col, ec="none", pad=2))
 fig.text(.008, .012, f"One run with 900 training images (seed {s}). The bottom row of the confusion table counts only photo 1. Images: DeepPCB (Tang et al.)", fontsize=10, color=MUTED); fig.tight_layout(rect=(0, .035, 1, 1)); save(fig, "5_two_photos.png")
 
-# ---------- 6. 같은 자리인데 한쪽 사진에서만 울린 헛경보 ----------
+# ---------- 6. 같은 자리인데 한쪽 사진에서만 나온 배경 FP ----------
 def one_side(i, s, c, x, y):
     b = (x - 14, y - 14, x + 14, y + 14); o = []
     for kind in ("test", "test_temp"):
@@ -89,24 +89,24 @@ for ax, (i, s, c, x, y) in zip(axes.reshape(-1, 2), [("12000068", 44, 5, 607, 26
     b, o = one_side(i, s, c, x, y); print("그림 6:", i, s, NAMES[c], [round(q[1], 2) if q else None for q in o])
     for a, q, normal in zip(ax, o, (False, True)):
         v = q[1] if q else 0; on = v >= thr[100, s]
-        show(a, img(i, normal), b, f"{'Normal photo' if normal else 'Photo with defects'}\n" + (f"{NAMES[c]}, confidence {v:.2f} (threshold {thr[100, s]:.2f})\nAlarm, but it is WRONG: false alarm" if on else f"{NAMES[c]}, confidence {v:.2f} (threshold {thr[100, s]:.2f})\nNo alarm: correct"), () if normal else [("real " + t[0], *t[1:]) for t in real(i)], [("", *q[2:])] if on else (), h=64, color=RED if on else TEXT)
+        show(a, img(i, normal), b, f"{'Normal photo' if normal else 'Photo with defects'}\n" + (f"{NAMES[c]}, confidence {v:.2f} (threshold {thr[100, s]:.2f})\nCalled a defect, but WRONG: background FP" if on else f"{NAMES[c]}, confidence {v:.2f} (threshold {thr[100, s]:.2f})\nNot called: correct"), () if normal else [("real " + t[0], *t[1:]) for t in real(i)], [("", *q[2:])] if on else (), h=64, color=RED if on else TEXT)
         if not on: a.add_patch(plt.Circle((64, 64), 22, fill=False, ec="#888888", lw=1.8, ls="--"))
 fig.text(.008, .985, "Confidence = how sure the model is, not whether it is right. All four places are part of the normal design. Images: DeepPCB (Tang et al.)", fontsize=10.5, color=MUTED, va="top")
 fig.tight_layout(rect=(0, 0, 1, .955), h_pad=3)
 fig.subplots_adjust(top=.88, hspace=.24); save(fig, "6_not_same_place.png")
 
-# ---------- 7. 진짜 불량과 헛경보를 정상 사진과 견주기 ----------
+# ---------- 7. 진짜 불량과 배경 FP를 정상 사진과 견주기 ----------
 def first(i, c): return next(t[1:] for t in GT[i] if t[0] == c and 50 < (t[1] + t[3]) / 2 < 590 and 50 < (t[2] + t[4]) / 2 < 590)
 def alarm(i, s, c, x, y): return max([q for q in pred(100, s, i) if q[0] == c and abs((q[2] + q[4]) / 2 - x) < 12 and abs((q[3] + q[5]) / 2 - y) < 12], key=lambda q: q[1])[2:]
 fig, axes = plt.subplots(2, 4, figsize=(12, 6.7))
-for n, (t, i, b, ok) in enumerate([("Real pin-hole", "20085151", first("20085151", 5), True), ('False alarm: "pin-hole"', "12000068", alarm("12000068", 44, 5, 607, 264), False), ("Real short", "44000105", first("44000105", 1), True), ('False alarm: "short"', "90100022", alarm("90100022", 43, 1, 535, 160), False)]):
+for n, (t, i, b, ok) in enumerate([("Real pin-hole", "20085151", first("20085151", 5), True), ('Background FP: "pin-hole"', "12000068", alarm("12000068", 44, 5, 607, 264), False), ("Real short", "44000105", first("44000105", 1), True), ('Background FP: "short"', "90100022", alarm("90100022", 43, 1, 535, 160), False)]):
     show(axes[0, n], img(i, True), b, t, color=GREEN if ok else RED, size=13); show(axes[1, n], img(i), b, "", [("", *b)] if ok else (), () if ok else [("", *b)])
 axes[0, 0].set_ylabel("Normal photo", fontsize=12); axes[1, 0].set_ylabel("Inspected photo", fontsize=12)
-fig.text(.008, .012, "A real defect is not on the normal photo. A false alarm is: the hole and the short line were there from the start. Images: DeepPCB (Tang et al.)", fontsize=10, color=MUTED)
+fig.text(.008, .012, "A real defect is not on the normal photo. A background FP is: the hole and the short line were there from the start. Images: DeepPCB (Tang et al.)", fontsize=10, color=MUTED)
 fig.tight_layout(rect=(0, .035, 1, 1)); save(fig, "7_real_vs_false.png")
 
 # ---------- 8. 틀린 자리 예시 ----------
-def twin(c, m, b, hits):                                       # 이 헛경보 자리와 가장 비슷하게 생긴, 맞게 찾은 같은 종류의 진짜 불량
+def twin(c, m, b, hits):                                       # 이 배경 FP 자리와 가장 비슷하게 생긴, 맞게 찾은 같은 종류의 진짜 불량
     a = crop(m, b, 48)[0][14:-14, 14:-14].astype(np.float32)
     return max((cv2.matchTemplate(crop(img(i), GT[i][g][1:], 48)[0].astype(np.float32), a, cv2.TM_CCOEFF_NORMED).max(), i, g) for i, g in hits if GT[i][g][0] == c)
 def called(a, b):                                              # 90장 모델이 a 를 b 라고만 부른 자리 하나
@@ -119,13 +119,13 @@ fig, axes = plt.subplots(3, 6, figsize=(15, 9.8)); K = (100, 42)
 for n, (i, g) in enumerate([("90100059", 3), ("90100066", 4), ("90100075", 1)]):                       # 가. 시드 3개가 모두 놓친 short
     b = GT[i][g][1:]; show(axes[0, 2 * n], img(i), b, "Inspected photo", real(i), said(pred(*K, i))); show(axes[0, 2 * n + 1], img(i, True), b, "Normal photo, same place")
 hits = [(i, g) for i in new for g, t in enumerate(GT[i]) if any(q[0] == t[0] and iou(t[1:], q[2:]) >= .5 for q in pred(*K, i))]
-for n, (i, c) in enumerate([("12300235", 1), ("12000593", 5), ("90100042", 4)]):                        # 나. 정상 사진에서 울린 헛경보
+for n, (i, c) in enumerate([("12300235", 1), ("12000593", 5), ("90100042", 4)]):                        # 나. 정상 사진에서 나온 배경 FP
     al = pred(*K, i, "test_temp"); q = max([q for q in al if q[0] == c], key=lambda q: q[1]); _, j, g = twin(c, img(i, True), q[2:], hits)
-    show(axes[1, 2 * n], img(i, True), q[2:], "Normal photo: false alarm", (), said(al)); show(axes[1, 2 * n + 1], img(j), GT[j][g][1:], f"A real {NAMES[c]}, found", real(j), said(pred(*K, j)))
+    show(axes[1, 2 * n], img(i, True), q[2:], "Normal photo: background FP", (), said(al)); show(axes[1, 2 * n + 1], img(j), GT[j][g][1:], f"A real {NAMES[c]}, found", real(j), said(pred(*K, j)))
 for n, (f, s, i, g) in enumerate([called(0, 2), called(2, 0), (100, 42, "44000052", 6)]):               # 다. 종류 틀림 둘, 학습에 나온 묶음 44000 의 놓친 spur
     t = GT[i][g]; show(axes[2, 2 * n], img(i), t[1:], f"Inspected ({f * 9} images, seed {s})", real(i), said(pred(f, s, i))); show(axes[2, 2 * n + 1], img(i, True), t[1:], "Normal photo, same place")
 fig.tight_layout(rect=(0, 0, 1, .94), h_pad=4.2, w_pad=.6)
-for k, t in enumerate(("A. Real shorts missed by all 3 seeds (900 training images)", "B. False alarms on normal photos, next to the most similar real defect the model found", "C. Open and mousebite mixed up (left two, 90 training images), and a missed spur from group44000 (right)")):
+for k, t in enumerate(("A. Real shorts missed by all 3 seeds (900 training images)", "B. Background FP on normal photos, next to the most similar real defect the model found", "C. Open and mousebite mixed up (left two, 90 training images), and a missed spur from group44000 (right)")):
     fig.text(.008, axes[k, 0].get_position().y1 + .028, t, fontsize=12, color=TEXT, weight="bold")
 fig.text(.008, .985, "Green = real defect. Red dashed = what the model said, with its confidence. Images: DeepPCB (Tang et al.)", fontsize=10, color=MUTED, va="top"); save(fig, "8_examples.png")
 
