@@ -6,7 +6,8 @@
 - **논문:** [PatchCore](https://arxiv.org/abs/2106.08265) (Roth 외, CVPR 2022), [PaDiM](https://arxiv.org/abs/2011.08785) (Defard 외, 2020)
 - **이어지는 실험:** [03. 학습 사진 줄이기](../03-pcb-detection/)
 - **코드:** [`visa_anomaly_kaggle.ipynb`](visa_anomaly_kaggle.ipynb) (Kaggle에 올려 돌리는 노트북), [`visa_anomaly_kaggle.py`](visa_anomaly_kaggle.py) (노트북이 파일로 저장해 실행하는 코드. 내용이 같다)
-- **상태:** 돌리기 전. 판정 기준은 12월 23일에 확정했다
+- **돌린 노트북:** 12월 23일 18시 8분에 만든 판([5e097aa](https://github.com/AVCT433/ml-experiments/tree/5e097aa/06-visa-anomaly))으로 돌렸다. 지금 폴더의 노트북과 판정 문구, 설명 글자만 다르고, 맞추기와 채점은 같다. 판정은 그 기록(`logs/`)을 4번의 기준에 대어 다시 했다
+- **상태:** 돌리는 중. 판정 기준은 12월 23일에 확정했다
 
 ## 세 줄 요약
 
