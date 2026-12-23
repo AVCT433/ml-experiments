@@ -364,7 +364,16 @@ def figures():
 # 견줄 공개 결과. 같은 라이브러리(anomalib)지만 백본이 ResNet18이다: Rolih 외, CVPR 2024 VAND 워크숍 부록 표 9, 10의 'Single model 256' 열 (이미지 AUROC, AUPRO)
 PAPER = {"patchcore": {"pcb1": (94.9, 92.8), "pcb2": (92.4, 88.4), "pcb3": (99.0, 86.6), "pcb4": (99.0, 86.6)},
          "padim": {"pcb1": (88.6, 88.5), "pcb2": (81.7, 83.9), "pcb3": (72.5, 80.5), "pcb4": (96.4, 81.7)}}
-RULES = [("fpr", "FPR (recall 99% 이상에서)", 10.0, -1), ("aupro", "AUPRO (위치)", 2.0, +1)]   # 지표, 이름, 평균 차이의 기준(%p), 좋은 방향. README 4번
+RULES = [("fpr", "FPR (recall 99% 이상에서)", 10.0, 5.0, -1), ("aupro", "AUPRO (위치)", 2.0, None, +1)]   # 지표, 이름, '낫다' 기준(%p), '나은 경향' 기준(%p), 좋은 방향. README 4번
+
+def verdict(by_seed, by_board, need, weak, sign):
+    """차이(PatchCore - PaDiM)를 README 4번 기준에 댄다. 시드 3개 모두, 기판 4종 중 3종 이상이 같은 방향일 때만 어느 쪽이 낫다고 한다"""
+    avg = round(float(by_seed.mean()), 6)                                # 10이 9.9999…로 계산되는 일을 막는다
+    for name, w in (("PatchCore가", sign), ("PaDiM이", -sign)):
+        if not ((w * by_seed > 0).all() and (w * by_board > 0).sum() >= 3): continue
+        if w * avg >= need: return f"{name} 낫다"
+        if weak and w * avg >= weak: return f"{name} 나은 경향이 있지만 확실하지 않다"
+    return "차이를 가릴 수 없다"
 
 def summary():
     merge_rows()
@@ -391,11 +400,10 @@ def summary():
         line(KO[m], "이 실험", *[f"{q.image_auroc[b]:.1f} / {q.aupro[b]:.1f}" if b in q.index else "" for b in bs]); line("", "Rolih 외 (ResNet18)", *["{} / {}".format(*PAPER[m][b]) if b in PAPER[m] else "" for b in bs])
     print("\n### 8. 판정: PatchCore − PaDiM\n"); line("지표", *[f"시드 {s}" for s in SEEDS], "평균 차이 (%p)", "PatchCore가 나은 기판", "판정"); line(*["---"] * (len(SEEDS) + 4))
     done = not TEST_RUN and len(d) == len(BOARDS) * len(SEEDS) * len(METHODS)
-    for col, name, need, sign in RULES:
+    for col, name, need, weak, sign in RULES:
         if not done: line(name, *[""] * len(SEEDS), "", "", "시험이라 판정하지 않는다" if TEST_RUN else "실행이 다 끝나지 않아 판정하지 않는다"); continue
-        p = d.pivot_table(index="seed", columns=["method", "board"], values=col); diff = p["patchcore"] - p["padim"]; by_seed, by_board = diff.mean(axis=1), diff.mean(axis=0); avg = round(by_seed.mean(), 6)
-        win = lambda w: w * avg >= need and (w * by_seed > 0).all() and (w * by_board > 0).sum() >= 3
-        line(name, *[f"{by_seed[s]:+.1f}" for s in SEEDS], f"{avg:+.1f}", f"{int((sign * by_board > 0).sum())} / 4", "PatchCore가 낫다" if win(sign) else "PaDiM이 낫다" if win(-sign) else "차이를 가릴 수 없다")
+        p = d.pivot_table(index="seed", columns=["method", "board"], values=col); diff = p["patchcore"] - p["padim"]; by_seed, by_board = diff.mean(axis=1), diff.mean(axis=0)
+        line(name, *[f"{by_seed[s]:+.1f}" for s in SEEDS], f"{by_seed.mean():+.1f}", f"{int((sign * by_board > 0).sum())} / 4", verdict(by_seed, by_board, need, weak, sign))
 
 if __name__ == "__main__":
     a = sys.argv[1]
