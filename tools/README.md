@@ -47,4 +47,21 @@ python ../tools/tide.py --data DeepPCB --splits logs/splits.csv --out . --fig 14
 
 ## 05
 
-05의 `preds` 파일 이름과 기준선(`summary.csv`의 `threshold`)을 넣어 같은 꼴로 돌린다. 견줄 03과 04의 900장은 위의 줄을 그대로 쓰면 된다 (경로는 `../03-pcb-detection/logs/`, `../04-pcb-template/logs/`).
+```bash
+python ../tools/tide.py --data DeepPCB --splits logs/splits.csv --out . --fig 5_tide.png \
+  --run "03 (정상 뺌 / 색 켬),03: no normal photo / color ON,42,../03-pcb-detection/logs/preds_f100_s42.csv.gz,0.6,#9a9a9a" \
+  --run "03 (정상 뺌 / 색 켬),03: no normal photo / color ON,43,../03-pcb-detection/logs/preds_f100_s43.csv.gz,0.51,#9a9a9a" \
+  --run "03 (정상 뺌 / 색 켬),03: no normal photo / color ON,44,../03-pcb-detection/logs/preds_f100_s44.csv.gz,0.51,#9a9a9a" \
+  --run "04 뺌 (색 끔),04: no normal photo / color off,42,../04-pcb-template/logs/preds_without_f100_s42.csv.gz,0.62,#f47230" \
+  --run "04 뺌 (색 끔),04: no normal photo / color off,43,../04-pcb-template/logs/preds_without_f100_s43.csv.gz,0.65,#f47230" \
+  --run "04 뺌 (색 끔),04: no normal photo / color off,44,../04-pcb-template/logs/preds_without_f100_s44.csv.gz,0.48,#f47230" \
+  --run "04 넣음 (색 끔),04: WITH normal photo / color off,42,../04-pcb-template/logs/preds_with_f100_s42.csv.gz,0.71,#257de0" \
+  --run "04 넣음 (색 끔),04: WITH normal photo / color off,43,../04-pcb-template/logs/preds_with_f100_s43.csv.gz,0.69,#257de0" \
+  --run "04 넣음 (색 끔),04: WITH normal photo / color off,44,../04-pcb-template/logs/preds_with_f100_s44.csv.gz,0.42,#257de0" \
+  --run "05 색 켬,05: WITH normal photo / color ON,42,logs/preds_color_f100_s42.csv.gz,0.53,#0c8f7b" \
+  --run "05 색 켬,05: WITH normal photo / color ON,43,logs/preds_color_f100_s43.csv.gz,0.58,#0c8f7b" \
+  --run "05 색 켬,05: WITH normal photo / color ON,44,logs/preds_color_f100_s44.csv.gz,0.51,#0c8f7b" \
+  --run "05 빈 채널,05: WITH normal photo / last channel = 0,42,logs/preds_blank_f100_s42.csv.gz,0.54,#8450d4" \
+  --run "05 빈 채널,05: WITH normal photo / last channel = 0,43,logs/preds_blank_f100_s43.csv.gz,0.58,#8450d4" \
+  --run "05 빈 채널,05: WITH normal photo / last channel = 0,44,logs/preds_blank_f100_s44.csv.gz,0.5,#8450d4"
+```
