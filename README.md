@@ -33,5 +33,8 @@
   analyze_errors.py       틀린 것을 원인별로 세고 그림 2~4를 그리는 코드
   draw_examples.py        기판 사진이 들어간 그림 0, 5~10을 만드는 코드
   logs/                   실행 9번의 결과, 사진별 예측 상자, 사진을 나눈 목록, 분석 표
-  figures/                그림 11장
+  figures/                그림 12장
+tools/
+  tide.py                 저장한 예측으로 TIDE와 confusion matrix를 재는 코드
+  README.md               실험마다 돌리는 명령
 ```

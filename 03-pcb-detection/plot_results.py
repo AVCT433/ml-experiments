@@ -21,7 +21,7 @@ for m in ("recall_new", "precision_new", "map50_new"):
 
 plt.rcParams.update({"font.size": 11, "text.color": TEXT, "axes.labelcolor": TEXT, "xtick.color": MUTED, "ytick.color": MUTED})
 fig, axes = plt.subplots(1, 2, figsize=(10, 4.4), sharey=True)
-for ax, m, title in zip(axes, ("recall_new", "precision_new"), ("Recall (defects found)", "Precision (alarms that are real)")):
+for ax, m, title in zip(axes, ("recall_new", "precision_new"), ("Recall (defects found)", "Precision (calls that are real)")):
     for x, f in enumerate(FRACS):
         v = d[d.frac == f].sort_values("seed")[m] * 100
         for dx, y in zip((-.09, 0, .09), v):                    # 시드 42, 43, 44 순서로 왼쪽부터. 겹치지 않게 조금 벌린다
