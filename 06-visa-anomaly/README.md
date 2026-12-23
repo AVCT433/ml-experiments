@@ -5,7 +5,7 @@
 - **데이터:** [VisA](https://github.com/amazon-science/spot-diff) (Zou 외, ECCV 2022)의 pcb1\~pcb4. CC BY 4.0
 - **논문:** [PatchCore](https://arxiv.org/abs/2106.08265) (Roth 외, CVPR 2022), [PaDiM](https://arxiv.org/abs/2011.08785) (Defard 외, 2020)
 - **이어지는 실험:** [03. 학습 사진 줄이기](../03-pcb-detection/)
-- **코드:** `visa_anomaly_kaggle.ipynb` (Kaggle에 올려 돌리는 노트북), `visa_anomaly_kaggle.py` (노트북이 파일로 저장해 실행하는 코드. 내용이 같다)
+- **코드:** [`visa_anomaly_kaggle.ipynb`](visa_anomaly_kaggle.ipynb) (Kaggle에 올려 돌리는 노트북), [`visa_anomaly_kaggle.py`](visa_anomaly_kaggle.py) (노트북이 파일로 저장해 실행하는 코드. 내용이 같다)
 - **상태:** 돌리기 전. 판정 기준은 12월 23일에 확정했다
 
 ## 세 줄 요약
