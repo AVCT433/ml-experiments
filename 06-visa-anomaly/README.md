@@ -6,7 +6,7 @@
 - **논문:** [PatchCore](https://arxiv.org/abs/2106.08265) (Roth 외, CVPR 2022), [PaDiM](https://arxiv.org/abs/2011.08785) (Defard 외, 2020)
 - **이어지는 실험:** [03. 학습 사진 줄이기](../03-pcb-detection/)
 - **코드:** [`visa_anomaly_kaggle.ipynb`](visa_anomaly_kaggle.ipynb) (Kaggle에 올려 돌리는 노트북), [`visa_anomaly_kaggle.py`](visa_anomaly_kaggle.py) (노트북이 파일로 저장해 실행하는 코드. 내용이 같다)
-- **돌린 노트북:** 12월 23일 18시 8분에 만든 판([5e097aa](https://github.com/AVCT433/ml-experiments/tree/5e097aa/06-visa-anomaly))으로 돌렸다. 지금 폴더의 노트북과 판정 문구, 설명 글자만 다르고, 맞추기와 채점은 같다. 판정은 그 기록(`logs/`)을 4번의 기준에 대어 다시 했다
+- **돌린 노트북:** 12월 23일 18시 8분에 만든 판([5e097aa](https://github.com/AVCT433/ml-experiments/tree/5e097aa/06-visa-anomaly))으로 돌리고 있다. 지금 폴더의 노트북과 판정 문구, 설명 글자, 표 제목의 번호만 다르고, 맞추기와 채점은 같다. 결과가 나오면 그 기록(`logs/`)을 4번의 기준에 대어 판정한다
 - **상태:** 돌리는 중. 판정 기준은 12월 23일에 확정했다
 
 ## 세 줄 요약
@@ -119,23 +119,19 @@ PatchCore에서 PaDiM을 뺀 차이를 기판 4종 평균으로 본다.
 - **AUPRO 2%p.** 불량 위치는 모든 불량의 넓이를 함께 재서 FPR보다 덜 흔들릴 것으로 보고 좁게 잡았다. 재 본 것은 아니다.
 - **기판 3종 이상.** 시드는 조각이나 특징을 고르는 우연만 바꾸고 사진은 그대로다. 그래서 시드 3개가 같은 방향이어도 다른 기판에서 같다는 뜻은 아니다. 기판이 바뀌어도 같은지를 함께 본다.
 
-## 5. 돌리기 전 내 예상
-
-(비워 둠)
-
-## 6. 결과
+## 5. 결과
 
 (돌린 뒤 채운다)
 
-## 7. 실험 중 든 생각
+## 6. 실험 중 든 생각
 
 (비워 둠)
 
-## 8. 결론
+## 7. 결론
 
 (돌린 뒤 채운다)
 
-### 8-1. 공개 결과와 비교
+### 7-1. 공개 결과와 비교
 
 Rolih 외(CVPR 2024 VAND 워크숍) [부록](https://openaccess.thecvf.com/content/CVPR2024W/VAND/supplemental/Rolih_Divide_and_Conquer_CVPRW_2024_supplemental.pdf) 표 9, 10의 'Single model 256' 열이다. 같은 라이브러리에 입력 256, 가운데 자르기 없음까지 같지만 **백본이 ResNet18이다.** 시드 3개 평균.
 
@@ -148,7 +144,7 @@ Rolih 외(CVPR 2024 VAND 워크숍) [부록](https://openaccess.thecvf.com/conte
 
 PatchCore의 pcb3과 pcb4가 똑같이 적혀 있는데, 같은 표의 12종 평균(92.0 / 87.7)과 맞아서 그대로 옮겼다.
 
-## 9. 한계
+## 8. 한계
 
 **돌리기 전부터 아는 것**
 
@@ -164,7 +160,7 @@ PatchCore의 pcb3과 pcb4가 똑같이 적혀 있는데, 같은 표의 12종 평
 
 (돌린 뒤 채운다)
 
-## 10. 아직 모르는 것
+## 9. 아직 모르는 것
 
 (돌린 뒤 채운다)
 
