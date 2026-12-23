@@ -1,4 +1,4 @@
-"""04 의 기록으로 6-1, 6-2 의 숫자를 다시 세고 그림을 그린다. 학습이 끝난 뒤 따로 돌린다 (GPU 필요 없음)
+"""04 의 기록으로 6-1, 6-2, 6-3 의 숫자를 다시 세고 그림을 그린다. 학습이 끝난 뒤 따로 돌린다 (GPU 필요 없음)
 
   git clone --depth 1 https://github.com/tangsanli5201/DeepPCB.git
   python analyze_template.py logs DeepPCB ../03-pcb-detection/logs      # 마지막은 견줘 볼 03 의 기록
@@ -183,3 +183,88 @@ ax.axhline(100, color=TEXT, lw=1); ax.text(5.1, 100.4, "same size as the answer"
 i, g = pick([(i, g) for i in new for g, t in enumerate(GT[i]) if 60 < t[1] and t[3] < 580 and 60 < t[2] and t[4] < 580 and all(any(p[0] == t[0] and iou(t[1:], p[2:]) >= .33 for p in over(("without", f, 42), i)) for f in FRACS)], 1)[0]
 for ax, fr in zip(axes[1:], FRACS): crop(ax, i, GT[i][g][1:], False, f"Without, {SIZE[fr]}", real(i), [p[2:] for p in over(("without", fr, 42), i)], h=40)
 fig.text(.99, .01, "Green = answer, red dashed = model (seed 42). Image: DeepPCB (Tang et al.)", ha="right", fontsize=9, color=MUTED); fig.tight_layout(rect=(0, .03, 1, 1)); save(fig, "5_box_size.png")
+
+# ---------- 4. 오류를 더 나눠 세기 (6-3) ----------
+C = []                                                         # 종류 틀림(진짜, 부른 종류)과 중복(부른 종류)
+for k in P:
+    for i in new:
+        left = list(range(len(GT[i]))); rest = []
+        def best(p, same): c = [(iou(GT[i][g][1:], p[2:]), g) for g in left if GT[i][g][0] == p[0] or not same]; return max(c)[1] if c and max(c)[0] >= .33 else None
+        for p in sorted(over(k, i), key=lambda p: -p[1]):
+            g = best(p, True); left.remove(g) if g is not None else rest.append(p)
+        for p in rest:
+            g = best(p, False)
+            if g is not None: left.remove(g); C.append((*k, "종류 틀림", NAMES[GT[i][g][0]], NAMES[p[0]]))
+            elif any(iou(t[1:], p[2:]) >= .33 for t in GT[i]): C.append((*k, "중복", NAMES[max(GT[i], key=lambda t: iou(t[1:], p[2:]))[0]], NAMES[p[0]]))
+C = pd.DataFrame(C, columns="arm frac seed kind real said".split()); three = lambda x: (x / 3).round(1)
+for kind, x, by in (("놓침 (진짜 종류)", G[G.state == "miss"], "type"), ("종류 틀림 (진짜 종류)", C[C.kind == "종류 틀림"], "real"), ("헛경보 (부른 종류)", F, "type"), ("중복 (부른 종류)", C[C.kind == "중복"], "said")):
+    t = x.groupby(["frac", "arm", by]).size().unstack(fill_value=0).reindex(columns=NAMES, fill_value=0) / 3; t["합"] = t.sum(axis=1); show(kind + ": 한 번에 평균 개수", t.round(1))
+for (fr, a), x in C[(C.arm != "03") & (C.kind == "종류 틀림")].groupby(["frac", "arm"]): show(f"종류 혼동 {fr * 9}장 {a} (줄 = 진짜, 칸 = 부른 종류, 시드 3개 합)", pd.crosstab(x.real, x.said).reindex(index=NAMES, columns=NAMES, fill_value=0))
+
+n_img, n_def = pd.Series(new).map(GRP).value_counts().sort_index(), G[(G.arm == "with") & (G.frac == 100) & (G.seed == 42)].groupby("group").size(); print("\n묶음별 사진 수", n_img.to_dict(), "불량 수", n_def.to_dict())
+bad = G[~G.hit].groupby(["frac", "arm", "group"]).size().unstack(fill_value=0) / 3; al = F.groupby(["frac", "arm", "group"]).size().unstack(fill_value=0).reindex(columns=n_img.index, fill_value=0) / 3
+for t, x, n in (("못 찾은 불량 (놓침 + 종류 틀림)", bad, n_def), ("헛경보", al, n_img)): show(t + ": 한 번에 평균 개수", x.round(1)); show(t + ": 전체에서 차지하는 몫 (%)", (x.div(x.sum(axis=1), axis=0) * 100).round(0)); show(t + (": 불량 100개당" if n is n_def else ": 사진 100장당"), (x / n * 100).round(1))
+show("못 찾은 불량: short 를 뺀 불량 100개당", (lambda x: (100 - x.hit.mean() * 100).unstack().round(1))(G[G.type != "short"].groupby(["frac", "arm", "group"])))
+g = G.groupby(["arm", "frac", "group", "type"]).hit.agg(defects_x3seeds="size", found="sum").reset_index(); g = g.merge(F.groupby(["arm", "frac", "group", "type"]).size().rename("false_alarms").reset_index(), how="left").fillna({"false_alarms": 0}); g.false_alarms = g.false_alarms.astype(int); g.to_csv(LOG / "errors_by_group.csv", index=False)
+print("\n사진 몇 장에 몰려 있나")
+for t, x in (("못 찾은 불량", G[~G.hit]), ("헛경보", F)):
+    for (fr, a), q in x[x.arm != "03"].groupby(["frac", "arm"]): v = q.groupby("image").size().sort_values(ascending=False); print(f"  {t} {fr * 9}장 {a}: 332장 중 {len(v)}장에서 나옴, 절반이 {int((v.cumsum() < v.sum() / 2).sum() + 1)}장에 몰림. 가장 많은 사진 {(v.head(3) / 3).round(1).to_dict()}")
+
+one = G[(G.arm == "with") & (G.frac == 100) & (G.seed == 42)][["image", "k"]]; box = [GT[i][k][1:] for i, k in zip(one.image, one.k)]
+def pieces(i, b, m=30): c = (photo(i, True) < 128)[max(0, b[1] - m):b[3] + m, max(0, b[0] - m):b[2] + m].astype(np.uint8); return int((cv2.connectedComponentsWithStats(c, connectivity=8)[2][1:, 4] >= 20).sum())
+class Box: pass
+def change(i, b): r = Box(); r.image = i; r.x1, r.y1, r.x2, r.y2 = b; return thick(r)
+mid = lambda t: np.array([(t[1] + t[3]) / 2, (t[2] + t[4]) / 2])
+one = one.assign(side=[max(b[2] - b[0], b[3] - b[1]) for b in box], thickness=[change(i, b) for i, b in zip(one.image, box)], pieces=[pieces(i, b) for i, b in zip(one.image, box)], near=[min([np.hypot(*(mid(GT[i][k]) - mid(t))) for j, t in enumerate(GT[i]) if j != k], default=999) for i, k in zip(one.image, one.k)])
+H = G.merge(one, on=["image", "k"])
+for c, t, edges in (("side", "상자의 긴 변 (픽셀)", [0, 33, 39, 45, 999]), ("thickness", "정상 사진과 실제로 달라진 부분의 두께 (픽셀)", [-1, 6, 10, 13, 99]), ("pieces", "둘레 30픽셀 안의 배선, 패드 조각 수", [-1, 2, 3, 5, 99]), ("near", "가장 가까운 다른 불량까지의 거리 (픽셀)", [0, 60, 100, 999])):
+    for w, x in (("모든 종류", H), ("short 를 뺀 다섯 종류", H[H.type != "short"])): show(f"recall: {t}, {w} (%, 괄호는 불량 수)", x.assign(b=pd.cut(x[c], edges)).groupby(["frac", "arm", "b"], observed=True).hit.agg(lambda v: f"{pct(v)} ({len(v) // 3})").unstack())
+
+print("\n정상 사진을 넣어 고쳐진 것과 새로 생긴 것")
+def places(D):                                                 # 겹치는 헛경보를 한 자리로 묶는다: [사진, 상자, 울린 시드들, 종류]
+    o = []
+    for r in D.sort_values(["image", "seed"]).itertuples():
+        b = (r.x1, r.y1, r.x2, r.y2); q = next((q for q in o if q[0] == r.image and iou(q[1], b) > .2), None)
+        if q: q[2].add(r.seed)
+        else: o.append([r.image, b, {r.seed}, r.type])
+    return o
+for fr in FRACS:
+    x = G[G.frac == fr].pivot_table(index=["image", "k", "seed"], columns="arm", values="hit", aggfunc="first").astype(bool).reset_index(); c = x.groupby(["image", "k"])[["without", "with"]].sum()
+    print(f"  {fr * 9}장 불량: 같은 시드끼리 고쳐짐 {(~x['without'] & x['with']).groupby(x.seed).sum().tolist()}, 새로 못 찾음 {(x['without'] & ~x['with']).groupby(x.seed).sum().tolist()} | 시드 3개 모두에서 고쳐짐 {((c['without'] == 0) & (c['with'] == 3)).sum()}개, 모두에서 새로 못 찾음 {((c['without'] == 3) & (c['with'] == 0)).sum()}개, 어느 쪽도 한 번도 못 찾음 {((c['without'] == 0) & (c['with'] == 0)).sum()}개")
+    s = {a: places(F[(F.arm == a) & (F.frac == fr)]) for a in ARMS}; also = lambda q, L: any(q[0] == z[0] and iou(q[1], z[1]) > .2 for z in L); gone, born = [q for q in s["without"] if not also(q, s["with"])], [q for q in s["with"] if not also(q, s["without"])]
+    cnt = lambda L: pd.Series([len(q[2]) for q in L]).value_counts().reindex([1, 2, 3], fill_value=0).tolist(); print(f"  {fr * 9}장 헛경보 자리: 뺌 {len(s['without'])}곳, 넣음 {len(s['with'])}곳 | 없어짐 {len(gone)}곳 (울린 시드 수 1/2/3: {cnt(gone)}), 남음 {len(s['with']) - len(born)}곳, 새로 생김 {len(born)}곳 ({cnt(born)})")
+    if fr == 100: again = [q for q in s["with"] if len(q[2]) == 3]
+
+fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.2)); wrong = C[C.kind == "종류 틀림"].groupby(["frac", "arm", "real"]).size().unstack(fill_value=0).reindex(columns=NAMES, fill_value=0) / 3
+nf = G[~G.hit].groupby(["frac", "arm", "type"]).size().unstack(fill_value=0).reindex(columns=NAMES, fill_value=0) / 3; fa = F.groupby(["frac", "arm", "type"]).size().unstack(fill_value=0).reindex(columns=NAMES, fill_value=0) / 3; order = nf.loc[(10, "without")].sort_values(ascending=False).index
+def bars(ax, t, cols, arms, title, top):
+    w = .8 / len(arms)
+    for j, a in enumerate(arms):
+        for n, c in enumerate(cols): v = t.loc[a, c]; ax.bar(n + (j - (len(arms) - 1) / 2) * w, v, w * .92, color="#9a9a9a" if a == "03" else COL[a], label={"03": "Experiment 03 (without, color changes on)", **LAB}[a] if n == 0 else None); ax.text(n + (j - (len(arms) - 1) / 2) * w, v + top * .012, f"{v:.0f}" if v >= 9.95 else f"{v:.1f}", ha="center", fontsize=9)
+    ax.set_ylim(0, top); ax.set_title(title, loc="left", fontsize=11.5); ax.grid(axis="y", color=LINE); clean(ax)
+for r, fr in enumerate(FRACS):
+    bars(axes[r, 0], nf.loc[fr], order, ARMS, f"Defects not found, {SIZE[fr]}", 112); bars(axes[r, 1], fa.loc[fr], order, ARMS, f"False alarms, {SIZE[fr]}", 56)
+    for ax in axes[r]: ax.set_xticks(range(6), order, color=TEXT)
+h, l = axes[0, 0].get_legend_handles_labels(); fig.legend(h, l, loc="lower left", ncol=2, frameon=False, fontsize=10); fig.text(.99, .015, "Average count per run (3 seeds). Not found = missed + wrong type. Left and right use different scales", ha="right", color=MUTED, fontsize=9); fig.tight_layout(rect=(0, .04, 1, 1), h_pad=2); save(fig, "6_errors_by_type.png")
+
+fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.2)); three_arms = ("03", *ARMS)
+for r, fr in enumerate(FRACS):
+    bars(axes[r, 0], (bad / n_def * 100).loc[fr], n_def.index, three_arms, f"Not found per 100 defects, {SIZE[fr]}", 24); bars(axes[r, 1], al.loc[fr], n_def.index, three_arms, f"False alarms per run, {SIZE[fr]}", 84)
+    for ax in axes[r]: ax.set_xticks(range(4), [f"{g[5:]}\n{n_img[g]} photos\n{n_def[g]} defects" for g in n_def.index], color=TEXT, fontsize=9.5)
+h, l = axes[0, 0].get_legend_handles_labels(); fig.legend(h, l, loc="lower left", ncol=3, frameon=False, fontsize=10); fig.tight_layout(rect=(0, .04, 1, 1), h_pad=2); save(fig, "7_errors_by_group.png")
+
+# 되풀이되는 오류는 수가 적어 하나씩 눈으로 보고 나눴다 (넣음, 900장, 시드 3개 모두). 이름은 사진 번호와 정답 순서 / 사진 번호와 상자 왼쪽 위
+WHY = {("12100003", 0): "Whole line missing", ("12100003", 1): "Whole line missing", ("12100003", 2): "Whole line missing", ("90100026", 0): "Whole line missing", ("90100009", 6): "Several shorts in one box", ("90100012", 7): "Several shorts in one box",
+       ("12100157", 1): "Found, wrong type", ("90100004", 5): "Found, wrong type", ("12100147", 2): "Looks like a cut (open)", ("90100001", 3): "NEW miss: thin tail"}
+c = G[(G.arm == "with") & (G.frac == 100)].groupby(["image", "k"]).hit.sum(); never = list(c[c == 0].index); rank = ["Whole line missing", "Joined in a tight place", "Several shorts in one box", "Found, wrong type", "Looks like a cut (open)", "NEW miss: thin tail"]
+print("\n시드 3개 모두 못 찾음:", [(i, k, NAMES[GT[i][k][0]]) for i, k in never]); never = sorted(never, key=lambda z: (rank.index(WHY.get(z, rank[1])), z)); print(pd.Series([WHY.get(z, rank[1]) for z in never]).value_counts().to_dict())
+FAWHY = {("12100164", 196): "Looks real, no answer", ("90100011", 280): "Looks real, no answer", ("90100026", 325): "Looks real, no answer", ("90100046", 154): "Dot on the NORMAL photo"}
+kind = lambda q: FAWHY.get((q[0], round(q[1][0])), "Several shorts in one box" if any(inside(q[1], t[1:]) >= .7 for t in GT[q[0]]) else "Edges do not line up"); fr_ = ["Several shorts in one box", "Looks real, no answer", "Dot on the NORMAL photo", "Edges do not line up"]
+again = sorted(again, key=lambda q: (fr_.index(kind(q)), q[0], q[1])); print(f"900장 넣음 헛경보 {len(F[(F.arm == 'with') & (F.frac == 100)])}개(시드 3개 합) 중 되풀이된 자리에서 나온 것 {sum(any(z.image == q[0] and iou((z.x1, z.y1, z.x2, z.y2), q[1]) > .2 for q in again) for z in F[(F.arm == 'with') & (F.frac == 100)].itertuples())}개"); print("시드 3개 모두 울린 헛경보 자리:", len(again), pd.Series([kind(q) for q in again]).value_counts().to_dict())
+def sheet(items, name, head):
+    rows = -(-len(items) // 4); fig, axes = plt.subplots(rows, 8, figsize=(17, 2.7 * rows + .7)); [a.axis("off") for a in axes.flat]
+    for n, (i, b, t, red, bold) in enumerate(items):
+        a = axes[n // 4, 2 * (n % 4):2 * (n % 4) + 2]; [x.axis("on") for x in a]; crop(a[0], i, b, False, t, real(i), red, h=46); crop(a[1], i, b, True, "Normal photo", h=46); a[0].title.set_fontweight("bold" if bold else "normal")
+    fig.text(.006, .985, head + " Left = inspected, right = normal photo of the same place. Green = answer, red dashed = model. Images: DeepPCB (Tang et al.)", fontsize=11, color=MUTED, va="top"); fig.tight_layout(rect=(0, 0, 1, .965)); save(fig, name)
+sheet([(i, GT[i][k][1:], f"{NAMES[GT[i][k][0]]}\n{WHY.get((i, k), rank[1])}", [p[2:] for p in over(("with", 100, 42), i)], "NEW" in WHY.get((i, k), "")) for i, k in never], "8_always_missed.png", f"All {len(never)} defects that no seed found (900 images, with normal photo; red = seed 42).")
+sheet([(q[0], q[1], f'"{q[3]}"\n{kind(q)}', [q[1]], False) for q in again], "9_repeated_false_alarms.png", f"All {len(again)} places where every seed gave a false alarm (900 images, with normal photo).")
