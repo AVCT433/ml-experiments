@@ -1,4 +1,4 @@
-"""04 의 기록으로 6-1, 6-2, 6-3 의 숫자를 다시 세고 그림을 그린다. 학습이 끝난 뒤 따로 돌린다 (GPU 필요 없음)
+"""04 의 기록으로 6-1~6-4, 8 의 숫자를 다시 세고 그림을 그린다. 학습이 끝난 뒤 따로 돌린다 (GPU 필요 없음)
 
   git clone --depth 1 https://github.com/tangsanli5201/DeepPCB.git
   python analyze_template.py logs DeepPCB ../03-pcb-detection/logs      # 마지막은 견줘 볼 03 의 기록
@@ -88,13 +88,15 @@ show("헛경보가 울린 자리 (한 번에 평균 개수)", (F.groupby(["frac"
 show("헛경보의 묶음 (한 번에 평균 개수)", (F.groupby(["frac", "arm", "group"]).size().unstack(fill_value=0) / 3).round(1))
 
 # 기준선을 바꿔 가며
-rows = []
-for k in [k for k in P if k[0] != "03"]:
+def bigger(p, g): x, y, w, h = (p[2] + p[4]) / 2, (p[3] + p[5]) / 2, (p[4] - p[2]) / 2 * g, (p[5] - p[3]) / 2 * g; return (p[0], p[1], x - w, y - h, x + w, y + h)
+def sweep(k, g=1):                                             # g: 상자를 키우는 비율 (6-4)
+    o = []
     for t in [round(.05 * n, 2) for n in range(1, 19)]:
-        a = [match(GT[i], [p for p in P[k]["test"].get(i, []) if p[1] >= t]) for i in new]; hit = sum(s.count("hit") for s, _, _ in a); said = sum(len([s for s in st if s != "miss"]) + len(fa) + d for st, fa, d in a)
-        rows.append((*k, t, hit / sum(len(GT[i]) for i in new) * 100, hit / max(said, 1) * 100, sum(len(fa) for _, fa, _ in a)))
-Z = pd.DataFrame(rows, columns="arm frac seed threshold recall precision false_alarms".split()); Z.round(3).to_csv(LOG / "threshold_sweep.csv", index=False)
-def at(a, f, v): return [float(np.interp(v, q.recall, q.false_alarms)) if q.recall.min() <= v <= q.recall.max() else np.nan for s in SEEDS for q in [Z[(Z.arm == a) & (Z.frac == f) & (Z.seed == s)].sort_values("recall")]]
+        a = [match(GT[i], [bigger(p, g) if g != 1 else p for p in P[k]["test"].get(i, []) if p[1] >= t]) for i in new]; hit = sum(s.count("hit") for s, _, _ in a); said = sum(len([s for s in st if s != "miss"]) + len(fa) + d for st, fa, d in a)
+        o.append((*k, t, hit / sum(len(GT[i]) for i in new) * 100, hit / max(said, 1) * 100, sum(len(fa) for _, fa, _ in a)))
+    return o
+ZC = "arm frac seed threshold recall precision false_alarms".split(); Z = pd.DataFrame([z for k in P for z in sweep(k)], columns=ZC); Z[Z.arm != "03"].round(3).to_csv(LOG / "threshold_sweep.csv", index=False)
+def at(a, f, v, Z=Z): return [float(np.interp(v, q.recall, q.false_alarms)) if q.recall.min() <= v <= q.recall.max() else np.nan for s in SEEDS for q in [Z[(Z.arm == a) & (Z.frac == f) & (Z.seed == s)].sort_values("recall")]]
 print("\n기준선을 옮겨 recall 을 똑같이 맞췄을 때의 헛경보 (시드 42 / 43 / 44). 재 둔 점 사이는 곧은 선으로 잇는다")
 for fr, v in ((100, 94), (100, 90), (10, 92), (10, 90)): print(f"  {fr * 9}장, recall {v}%:", {a: [round(z) for z in at(a, fr, v)] + [f"평균 {np.mean(at(a, fr, v)):.1f}"] for a in ARMS})
 
@@ -114,7 +116,12 @@ for k in P:
         q = [(p[0], p[1], *[c + s * h * grow for c, s, h in (((p[2]+p[4])/2, -1, (p[4]-p[2])/2), ((p[3]+p[5])/2, -1, (p[5]-p[3])/2), ((p[2]+p[4])/2, 1, (p[4]-p[2])/2), ((p[3]+p[5])/2, 1, (p[5]-p[3])/2))]) for p in over(k, i)]
         st, a, _ = match(GT[i], q); hit += st.count("hit"); fa += len(a)
     B.append((*k, np.median(b[:, 0]), np.median(b[:, 1]), np.median(b[:, 2]), hit / sum(len(GT[i]) for i in new) * 100, fa))
+    if k[1] == 100 and k[0] != "with": ZB = globals().get("ZB", []) + sweep(k, grow)
 B = pd.DataFrame(B, columns="arm frac seed 겹침 너비비율 높이비율 키운뒤recall 키운뒤헛경보".split()); show("상자 크기 (1이면 정답과 같은 크기)와, 상자를 키운 뒤 다시 센 값", B.sort_values(["frac", "arm", "seed"]).round(2)); show("시드 평균", B.groupby(["frac", "arm"]).mean(numeric_only=True).drop(columns="seed").round(2))
+
+ZB = pd.DataFrame(ZB, columns=ZC); print("\n색 변형을 켠 03 과 끈 뺌 (6-4): recall 을 똑같이 맞췄을 때의 헛경보 (시드 42 / 43 / 44)")
+for t, fr, vs, z in (("900장", 100, (92, 94, 95, 96), Z), ("90장", 10, (88, 90, 91), Z), ("900장, 상자를 val 에서 잰 비율만큼 키움", 100, (92, 94, 95, 96), ZB)):
+    for v in vs: print(f"  {t}, recall {v}%:", {a: [round(q) for q in at(a, fr, v, z)] + [f"평균 {np.mean(at(a, fr, v, z)):.1f}"] for a in ("03", "without")})
 
 # ---------- 3. 그림 ----------
 TEXT, MUTED, LINE, ORANGE, BLUE, GREEN, RED = "#191919", "#666666", "#e6e6e6", "#f47230", "#257de0", "#008a17", "#d92b2b"; COL, LAB = {"without": ORANGE, "with": BLUE}, {"without": "Without normal photo", "with": "With normal photo"}
@@ -269,3 +276,30 @@ def sheet(items, name, head):
     fig.text(.006, .985, head + " Left = inspected, right = normal photo of the same place. Green = answer, red dashed = model. Images: DeepPCB (Tang et al.)", fontsize=11, color=MUTED, va="top"); fig.tight_layout(rect=(0, 0, 1, .965)); save(fig, name)
 sheet([(i, GT[i][k][1:], f"{NAMES[GT[i][k][0]]}\n{WHY.get((i, k), rank[1])}", [p[2:] for p in over(("with", 100, 42), i)], "NEW" in WHY.get((i, k), "")) for i, k in never], "8_always_missed.png", f"All {len(never)} defects that no seed found (900 images, with normal photo; red = seed 42).")
 sheet([(q[0], q[1], f'"{q[3]}"\n{kind(q)}', [q[1]], False) for q in again], "9_repeated_false_alarms.png", f"All {len(again)} places where every seed gave a false alarm (900 images, with normal photo).")
+
+# ---------- 5. 색 변형과 학습 손실 (2, 6-4), 헛경보 세 가지 (8) ----------
+CV = {(a, f, s): pd.read_csv(LOG / f"curve_{a}_f{f}_s{s}.csv") for a in ARMS for f in FRACS for s in SEEDS}
+print("\n마지막 에폭의 상자 손실 (시드 42 / 43 / 44): 학습, val"); [print(f"  {f * 9}장 {a}:", [round(float(CV[a, f, s]["train/box_loss"].iloc[-1]), 2) for s in SEEDS], [round(float(CV[a, f, s]["val/box_loss"].iloc[-1]), 2) for s in SEEDS]) for f in FRACS for a in ARMS]
+fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.8), width_ratios=(1.5, 1), sharey=True)
+for f in FRACS:
+    for a in ARMS:
+        t = pd.concat([CV[a, f, s]["train/box_loss"] for s in SEEDS], axis=1).mean(axis=1); e = [t.iloc[-1], np.mean([CV[a, f, s]["val/box_loss"].iloc[-1] for s in SEEDS])]; ls = "-" if f == 100 else (0, (4, 2))
+        axes[0].plot(range(1, 51), t, color=COL[a], ls=ls, lw=2, label=f"{LAB[a]}, {f * 9} images"); axes[1].plot([0, 1], e, color=COL[a], ls=ls, lw=2, marker="o", ms=8, mec="white"); axes[1].text(1.06, e[1], f"{e[1]:.2f}", va="center", fontsize=10)
+        if a == "without": axes[1].text(-.06, e[0], f"{e[0]:.2f}", ha="right", va="center", fontsize=10)
+axes[0].axvline(40.5, color="#b8b8b8", lw=1); axes[0].text(40, 2.35, "4-photo mosaic off from epoch 41", ha="right", color=MUTED, fontsize=9.5)
+axes[0].set_xlabel("Epoch"); axes[0].set_ylabel("Box loss (lower is better)"); axes[0].set_title("Training photos, every epoch", loc="left", fontsize=12); axes[1].set_title("Last epoch only", loc="left", fontsize=12); axes[1].set_xticks([0, 1], ["Training photos", "Val photos"], color=TEXT); axes[1].set_xlim(-.35, 1.35); axes[0].set_ylim(0, 2.6)
+for ax in axes: ax.grid(axis="y", color=LINE); clean(ax)
+h, l = axes[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower left", ncol=4, frameon=False, fontsize=9.5); fig.tight_layout(rect=(0, .07, 1, 1)); save(fig, "10_loss.png")
+
+fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.9)); c = photo("90100022", False)[300:480, 460:640]
+for ax, v in zip(axes, (1, .8, .6)): ax.imshow((c * v).astype(np.uint8), cmap="gray", vmin=0, vmax=255); ax.set_xticks([]); ax.set_yticks([]); ax.set_title("Original" if v == 1 else f"Brightness x{v}", loc="left", fontsize=11)
+fig.text(.99, .015, "Image: DeepPCB (Tang et al.)", ha="right", color=MUTED, fontsize=9); fig.tight_layout(rect=(0, .04, 1, 1)); save(fig, "0b_brightness.png")
+
+fig, axes = plt.subplots(2, 3, figsize=(10.5, 7.5))        # 셋 다 900장 모델이 실제로 울린 헛경보: 03 시드 44, 넣음 시드 42, 넣음 시드 44
+def alarm(a, s, i, x): q = F[(F.arm == a) & (F.frac == 100) & (F.seed == s) & (F.image == i)]; z = q.iloc[(q.x1 - x).abs().argmin()]; return (z.x1, z.y1, z.x2, z.y2)
+for n, (i, b, t) in enumerate((("90100022", alarm("03", 44, "90100022", 509), "1. Same as normal"), ("90100026", alarm("with", 42, "90100026", 325), "2. Really different"), ("90100026", alarm("with", 44, "90100026", 14), "3. Only shifted a little"))):
+    crop(axes[0, n], i, b, True, t, red=[b], h=45); crop(axes[1, n], i, b, False, "", real(i), [b], h=45)
+axes[0, 0].set_ylabel("Normal photo", fontsize=11); axes[1, 0].set_ylabel("Inspected photo", fontsize=11); fig.text(.99, .012, "Red dashed = false alarm. Images: DeepPCB (Tang et al.)", ha="right", color=MUTED, fontsize=9.5); fig.tight_layout(rect=(0, .03, 1, 1)); save(fig, "11_three_kinds.png")
+print("\n정답이 없는데 불량처럼 보이는 세 자리를 같은 종류로 부른 모델 수 (모델 3개씩)")
+for i, x, t in (("90100026", 325, "open"), ("12100164", 196, "short"), ("90100011", 280, "spur")):
+    b = alarm("with", 42, i, x); q = F[(F.image == i) & (F.type == t)]; q = q[[iou((z.x1, z.y1, z.x2, z.y2), b) > .2 for z in q.itertuples()]]; print(f"  {i} {t}:", {f"{f * 9}장 {a}": int(q[(q.arm == a) & (q.frac == f)].seed.nunique()) for f in FRACS for a in ("03", *ARMS)})
