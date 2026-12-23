@@ -43,7 +43,7 @@ def pairs(gt, preds, thr=0.33):
         g = match(p, False)
         if g is not None: left.remove(g); out.append((NAMES[gt[g][0]], NAMES[p[0]]))   # 종류 틀림
         elif any(iou(t[1:], p[2:]) >= thr for t in gt): out.append(("(중복)", NAMES[p[0]]))
-        else: out.append(("(불량 없음)", NAMES[p[0]]))                              # 헛경보
+        else: out.append(("(불량 없음)", NAMES[p[0]]))                              # 배경 FP
     return out + [(NAMES[gt[g][0]], "(놓침)") for g in left]
 
 runs, table = pd.read_csv(LOG / "summary.csv"), []
