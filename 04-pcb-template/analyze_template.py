@@ -205,6 +205,7 @@ n_img, n_def = pd.Series(new).map(GRP).value_counts().sort_index(), G[(G.arm == 
 bad = G[~G.hit].groupby(["frac", "arm", "group"]).size().unstack(fill_value=0) / 3; al = F.groupby(["frac", "arm", "group"]).size().unstack(fill_value=0).reindex(columns=n_img.index, fill_value=0) / 3
 for t, x, n in (("못 찾은 불량 (놓침 + 종류 틀림)", bad, n_def), ("헛경보", al, n_img)): show(t + ": 한 번에 평균 개수", x.round(1)); show(t + ": 전체에서 차지하는 몫 (%)", (x.div(x.sum(axis=1), axis=0) * 100).round(0)); show(t + (": 불량 100개당" if n is n_def else ": 사진 100장당"), (x / n * 100).round(1))
 show("못 찾은 불량: short 를 뺀 불량 100개당", (lambda x: (100 - x.hit.mean() * 100).unstack().round(1))(G[G.type != "short"].groupby(["frac", "arm", "group"])))
+q = F[F.group == "group90100"]; show("90100 묶음의 헛경보: 시드별 개수", q.groupby(["frac", "arm", "seed"]).size().unstack(fill_value=0)); show("90100 묶음의 헛경보: 두 사진이 다른 정도로 나눈 시드별 개수", q.groupby(["frac", "arm", "what", "seed"]).size().unstack(fill_value=0).assign(평균=lambda x: x.mean(axis=1).round(1)))
 g = G.groupby(["arm", "frac", "group", "type"]).hit.agg(defects_x3seeds="size", found="sum").reset_index(); g = g.merge(F.groupby(["arm", "frac", "group", "type"]).size().rename("false_alarms").reset_index(), how="left").fillna({"false_alarms": 0}); g.false_alarms = g.false_alarms.astype(int); g.to_csv(LOG / "errors_by_group.csv", index=False)
 print("\n사진 몇 장에 몰려 있나")
 for t, x in (("못 찾은 불량", G[~G.hit]), ("헛경보", F)):
@@ -237,19 +238,19 @@ for fr in FRACS:
 
 fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.2)); wrong = C[C.kind == "종류 틀림"].groupby(["frac", "arm", "real"]).size().unstack(fill_value=0).reindex(columns=NAMES, fill_value=0) / 3
 nf = G[~G.hit].groupby(["frac", "arm", "type"]).size().unstack(fill_value=0).reindex(columns=NAMES, fill_value=0) / 3; fa = F.groupby(["frac", "arm", "type"]).size().unstack(fill_value=0).reindex(columns=NAMES, fill_value=0) / 3; order = nf.loc[(10, "without")].sort_values(ascending=False).index
-def bars(ax, t, cols, arms, title, top):
+def bars(ax, t, cols, arms, title, top, names=LAB):
     w = .8 / len(arms)
     for j, a in enumerate(arms):
-        for n, c in enumerate(cols): v = t.loc[a, c]; ax.bar(n + (j - (len(arms) - 1) / 2) * w, v, w * .92, color="#9a9a9a" if a == "03" else COL[a], label={"03": "Experiment 03 (without, color changes on)", **LAB}[a] if n == 0 else None); ax.text(n + (j - (len(arms) - 1) / 2) * w, v + top * .012, f"{v:.0f}" if v >= 9.95 else f"{v:.1f}", ha="center", fontsize=9)
+        for n, c in enumerate(cols): v = t.loc[a, c]; ax.bar(n + (j - (len(arms) - 1) / 2) * w, v, w * .92, color="#9a9a9a" if a == "03" else COL[a], label=names[a] if n == 0 else None); ax.text(n + (j - (len(arms) - 1) / 2) * w, v + top * .012, f"{v:.0f}" if v >= 9.95 else f"{v:.1f}", ha="center", fontsize=9)
     ax.set_ylim(0, top); ax.set_title(title, loc="left", fontsize=11.5); ax.grid(axis="y", color=LINE); clean(ax)
 for r, fr in enumerate(FRACS):
     bars(axes[r, 0], nf.loc[fr], order, ARMS, f"Defects not found, {SIZE[fr]}", 112); bars(axes[r, 1], fa.loc[fr], order, ARMS, f"False alarms, {SIZE[fr]}", 56)
     for ax in axes[r]: ax.set_xticks(range(6), order, color=TEXT)
 h, l = axes[0, 0].get_legend_handles_labels(); fig.legend(h, l, loc="lower left", ncol=2, frameon=False, fontsize=10); fig.text(.99, .015, "Average count per run (3 seeds). Not found = missed + wrong type. Left and right use different scales", ha="right", color=MUTED, fontsize=9); fig.tight_layout(rect=(0, .04, 1, 1), h_pad=2); save(fig, "6_errors_by_type.png")
 
-fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.2)); three_arms = ("03", *ARMS)
+fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.2)); three_arms = ("03", *ARMS); LAB3 = {"03": "03: no normal photo, color changes ON", "without": "04: no normal photo, color changes OFF", "with": "04: WITH normal photo, color changes OFF"}
 for r, fr in enumerate(FRACS):
-    bars(axes[r, 0], (bad / n_def * 100).loc[fr], n_def.index, three_arms, f"Not found per 100 defects, {SIZE[fr]}", 24); bars(axes[r, 1], al.loc[fr], n_def.index, three_arms, f"False alarms per run, {SIZE[fr]}", 84)
+    bars(axes[r, 0], (bad / n_def * 100).loc[fr], n_def.index, three_arms, f"Not found per 100 defects, {SIZE[fr]}", 24, LAB3); bars(axes[r, 1], al.loc[fr], n_def.index, three_arms, f"False alarms per run, {SIZE[fr]}", 84, LAB3)
     for ax in axes[r]: ax.set_xticks(range(4), [f"{g[5:]}\n{n_img[g]} photos\n{n_def[g]} defects" for g in n_def.index], color=TEXT, fontsize=9.5)
 h, l = axes[0, 0].get_legend_handles_labels(); fig.legend(h, l, loc="lower left", ncol=3, frameon=False, fontsize=10); fig.tight_layout(rect=(0, .04, 1, 1), h_pad=2); save(fig, "7_errors_by_group.png")
 
