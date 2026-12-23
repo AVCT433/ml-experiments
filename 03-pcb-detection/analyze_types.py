@@ -59,7 +59,7 @@ for r in runs.itertuples():
     theirs = [r.hit_new, r.wrong_type_new, r.missed_new, r.false_alarm_new, r.duplicate_new]
     assert mine == theirs, f"{r.frac}% 시드 {r.seed}: 학습 코드가 센 {theirs} 와 다르다 {mine}"
     table.append(out.assign(frac=r.frac, seed=r.seed))
-t = pd.concat(table)
+t = pd.concat(table, ignore_index=True)
 
 d = t[t.real.isin(NAMES)]
 g = d.assign(recall=d.real == d.said, missed=d.said == "(놓침)").groupby(["frac", "seed", "real"])[["recall", "missed"]].mean() * 100
