@@ -5,7 +5,7 @@
 - **데이터:** [DeepPCB](https://github.com/tangsanli5201/DeepPCB) (Tang 외)
 - **이어지는 실험:** [03. 학습 사진 줄이기](../03-pcb-detection/), [04. 정상 기판 사진을 함께 넣기](../04-pcb-template/)
 - **코드:** [`pcb_color_blank_kaggle.ipynb`](pcb_color_blank_kaggle.ipynb) (Kaggle에 올려 돌리는 노트북), [`pcb_color_blank_kaggle.py`](pcb_color_blank_kaggle.py) (노트북이 파일로 저장해 실행하는 코드. 내용이 같다), [`draw_input.py`](draw_input.py) (그림 0)
-- **상태:** 돌리기 전. 4번 판정 기준은 아직 초안이다
+- **상태:** 돌리기 전. 4번 판정 기준은 확정했다 (12월 23일)
 
 ## 세 줄 요약
 
@@ -101,7 +101,7 @@
 
 ## 4. 판정 기준 (돌리기 전에 정함)
 
-> **아직 초안이다.** 결과를 보기 전에 확정하고, 확정한 때를 여기에 적는다.
+**2026년 12월 23일 12시 56분, 결과를 보기 전에 확정했다. 이 뒤로는 고치지 않는다.**
 
 처음 보는 기판 332장에서, 2번의 비교 셋을 같은 시드끼리 따로 판정한다.
 
