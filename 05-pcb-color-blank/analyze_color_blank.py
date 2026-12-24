@@ -132,3 +132,25 @@ fig, ax = plt.subplots(figsize=(8.5, 4.8))
 for a in ARMS:
     m = Z[(Z.arm == a) & (Z.threshold <= .8)].groupby("threshold")[["false_alarms", "recall"]].mean(); ax.plot(m.false_alarms, m.recall, color=COL[a], lw=2.2, label=LAB[a].replace("\n", ", ")); ax.plot([R[a, s].false_alarm_new for s in SEEDS], [R[a, s].recall_new * 100 for s in SEEDS], "o", ms=7, color=COL[a], mec="white", zorder=3)
 ax.set_xlim(0, 200); ax.set_ylim(88, 100.2); ax.set_xlabel("Background false positives (FP) per run"); ax.set_ylabel("Recall, %"); ax.set_title("Moving the threshold (lines: mean of 3 seeds; dots: threshold actually used)", loc="left", fontsize=11); ax.grid(color=LINE); clean(ax); ax.legend(frameon=False, fontsize=9, loc="lower right"); fig.tight_layout(); save(fig, "4_threshold.png")
+
+# ---------- 5. 정상 사진 없이 색 변형을 켰을 때 새로 생긴 배경 FP (04 뺌 -> 03, 같은 시드끼리) ----------
+said = lambda a, r: any(iou((r.x1, r.y1, r.x2, r.y2), p[2:]) >= .1 for p in over((a, r.seed), r.image))   # 그 설정도 같은 자리를 짚었나 (종류는 안 봄)
+W = F[F.arm == "03"].copy(); W = W[[not said("without", r) for r in W.itertuples()]]; W["same"] = W.what == "두 사진이 거의 같음"; W["color"] = [said("color", r) for r in W.itertuples()]; S = W[W.same]
+print(f"\n04 뺌에는 없던 03 의 배경 FP: {len(W)}개 (시드별 {W.groupby('seed').size().tolist()}), 그중 두 사진이 거의 같은 자리 {len(S)}개 (시드별 {S.groupby('seed').size().tolist()}, 사진 {S.image.nunique()}장)")
+print(f"  부른 종류 {S.type.value_counts().to_dict()}\n  묶음 {S.group.value_counts().to_dict()}, group12000 을 빼면 {(W.group != 'group12000').sum()}개 중 {(S.group != 'group12000').sum()}개\n  05 색 켬이 같은 자리를 짚은 것 {S.color.sum()}개")
+g = G[G.arm.isin(["without", "03"])].pivot_table(index=["seed", "image", "k"], columns="arm", values="hit", aggfunc="first").astype(bool)
+print(f"  불량 쪽: 찾던 것을 못 찾게 됨 {(g['without'] & ~g['03']).sum()}개, 못 찾던 것을 찾게 됨 {(~g['without'] & g['03']).sum()}개")
+def crop(i, b, normal=False, r=36):                            # 상자 가운데를 중심으로 72x72. 사진 밖은 회색
+    x, y = int((b[0] + b[2]) / 2), int((b[1] + b[3]) / 2); return cv2.copyMakeBorder(photo(i, normal), r, r, r, r, cv2.BORDER_CONSTANT, value=150)[y:y + 2 * r, x:x + 2 * r]
+A = [(r.image, (r.x1, r.y1, r.x2, r.y2), f'called "{r.type}"') for r in S.sample(frac=1, random_state=0).drop_duplicates("image").head(8).itertuples()]
+C = pd.DataFrame([(i, *q[1:]) for i in new for q in GT[i] if q[0] == 5], columns="image x1 y1 x2 y2".split()).sample(frac=1, random_state=0).drop_duplicates("image").head(8)
+C = [(r.image, (r.x1, r.y1, r.x2, r.y2), "real pin-hole") for r in C.itertuples()]; fig = plt.figure(figsize=(13, 7.9))
+for q, (rows, title, top) in enumerate(((A, "A. Normal spots newly called defects when color changes were turned on (no normal photo given to the model)", .905), (C, "B. Real pin-hole defects, for comparison", .425))):
+    fig.text(.045, top + .045, title, fontsize=12.5, weight="bold")
+    for c, (i, b, name) in enumerate(rows):
+        for j in range(2):
+            ax = fig.add_axes([.045 + c * .119, top - .19 * (j + 1) - .008 * j, .112, .184]); ax.imshow(crop(i, b, j == 1), cmap="gray", vmin=0, vmax=255); ax.set_xticks([]); ax.set_yticks([])
+            for s in ax.spines.values(): s.set_color("#f47230" if j == 0 else "#0c8f7b"); s.set_linewidth(2)
+            if c == 0: ax.set_ylabel(("inspected", "normal photo")[j], fontsize=11)
+            if j == 0: ax.set_title(name, fontsize=10.5, pad=4)
+fig.text(.045, .008, "Picked at random, one per photo. Gray = outside the photo. Photos: DeepPCB (Tang et al.)", fontsize=9.5, color=MUTED); save(fig, "6_new_fp.png")

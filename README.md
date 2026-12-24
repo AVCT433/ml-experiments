@@ -48,10 +48,10 @@
   README.md                      실험 보고서
   pcb_color_blank_kaggle.ipynb   Kaggle에 올려 돌리는 노트북
   pcb_color_blank_kaggle.py      노트북과 같은 코드
-  analyze_color_blank.py         틀린 것을 다시 세고 그림 1~4를 그리는 코드
+  analyze_color_blank.py         틀린 것을 다시 세고 그림 1~4, 6을 그리는 코드
   draw_input.py                  그림 0을 그리는 코드
   logs/                          실행 6번의 결과, 사진별 예측 상자, 사진을 나눈 목록, 분석 표
-  figures/                       그림 6장
+  figures/                       그림 7장
 06-visa-anomaly/
   README.md                   실험 보고서
   visa_anomaly_kaggle.ipynb   Kaggle에 올려 돌리는 노트북
