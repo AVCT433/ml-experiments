@@ -7,7 +7,7 @@
   python visa_anomaly_kaggle.py summary     표와 판정을 찍는다
 """
 # ── 1. 설정 ─────────────────────────────────────────────────────────────
-import glob, hashlib, os, shutil, subprocess, sys, time, traceback
+import hashlib, os, shutil, subprocess, sys, time, traceback, zipfile
 from pathlib import Path
 import numpy as np, pandas as pd
 
@@ -42,8 +42,8 @@ def merge_rows():
     tmp = LOG / f".summary{os.getpid()}"; pd.concat([pd.read_csv(f) for f in files]).to_csv(tmp, index=False); os.replace(tmp, SUMMARY)
 
 def all_runs():
-    """시드 하나를 통째로 끝내고 다음 시드로 간다. 오래 걸리는 PatchCore를 먼저 나눠 줘서 두 GPU가 비슷하게 끝난다. 끝난 실행은 뺀다"""
-    return [(m, b, s) for s in SEEDS for m in METHODS for b in BOARDS if not (LOG / f"row_{tag(m, b, s)}.csv").exists()]
+    """시드 하나를 통째로 끝내고 다음 시드로 간다. 메모리를 많이 쓰는 PaDiM을 먼저 돌려서, 문제가 있으면 일찍 드러난다. 끝난 실행은 뺀다"""
+    return [(m, b, s) for s in SEEDS for m in ("padim", "patchcore") for b in BOARDS if not (LOG / f"row_{tag(m, b, s)}.csv").exists()]
 
 # ── 2. 데이터: 받기, 나누기, 미리 줄여 두기 ──────────────────────────────────
 def load_small(path):
@@ -99,45 +99,84 @@ def weights_file():
     return f
 
 # ── 3. launch: worker 를 띄우고 지켜보기 ─────────────────────────────────
+KEEP = ("row_", "scores_", "maps_")
+
+def take_old(root="/kaggle/input"):
+    """Add Input 으로 붙인 예전 Output에서 끝난 실행을 가져온다. 폴더가 몇 겹이든, zip이든 찾는다. 시험(logs_test)과 다른 실험의 것은 뺀다"""
+    def put(name, data):
+        if not (LOG / name).exists(): (LOG / name).write_bytes(data)
+    def want(path):                                                      # 이름이 이 실험의 실행 이름과 정확히 같은 것만
+        n = path.replace("\\", "/").split("/"); stem = n[-1].rsplit(".", 1)[0]
+        return n[-1].startswith(KEEP) and stem.split("_", 1)[1] in names and ("logs_test" in n[:-1]) == TEST_RUN
+    names = {tag(m, b, s) for m in METHODS for b in BOARDS for s in SEEDS}; before = len(all_runs())
+    for d, _, files in os.walk(root, followlinks=True):
+        for f in files:
+            q = Path(d) / f
+            if f == "speed.csv" and any(want(f"{d}/{o}") for o in files): put(f, q.read_bytes())
+            elif f.endswith(".zip"):
+                try:
+                    with zipfile.ZipFile(q) as z:
+                        for n in z.namelist():
+                            if want(n): put(Path(n).name, z.read(n))
+                except zipfile.BadZipFile: pass
+            elif want(str(q)): put(f, q.read_bytes())
+    for f in LOG.glob("row_*.csv"):                                      # 채점까지 끝난 줄이 맞는지
+        r = pd.read_csv(f)
+        if not {"method", "board", "seed", "fpr", "aupro"} <= set(r.columns): f.unlink()
+    print(f"이어받기 | 붙인 Input에서 끝난 실행 {before - len(all_runs())}번을 가져왔어요", flush=True)
+
+def shout(text): print("\n" + "!" * 70 + f"\n{text}\n" + "!" * 70, flush=True)
+
 def launch():
     import torch
     n = torch.cuda.device_count()
     if n == 0 and not TEST_RUN: raise SystemExit("GPU가 꺼져 있어요. 오른쪽 패널 Accelerator를 GPU T4 x2 로 바꿔 주세요")
     if n == 1: print("주의: GPU가 1개예요. T4 x2 로 바꾸면 두 배쯤 빨라요", flush=True)
     n = n or 1
-    for old in glob.glob(f"/kaggle/input/**/{LOG.name}/summary.csv", recursive=True):   # Add Input 으로 붙인 예전 Output
-        if "board" not in pd.read_csv(old, nrows=1): continue            # 다른 실험의 Output 이면 건너뛴다
-        for pat in ("row_*.csv", "scores_*.csv", "maps_*.npz", "speed.csv"):
-            for f in Path(old).parent.glob(pat): shutil.copy(f, LOG)
-    todo = all_runs()
-    print(f"GPU {n}개 | 남은 실행 {len(todo)}번", flush=True)
-    prepare(); weights_file()
+    take_old(); todo = all_runs()
+    total = len(METHODS) * len(BOARDS) * len(SEEDS)
+    print(f"GPU {n}개 | 전체 {total}번 중 끝난 실행 {total - len(todo)}번, 남은 실행 {len(todo)}번", flush=True)
+    if not todo: merge_rows(); print("모두 끝났어요"); prepare(); weights_file(); return
+    prepare(); weights_file(); t0 = time.time()
+    for g in range(n): (LOG / f"gpu{g}.log").write_text("")
+    for turn in (1, 2):                                                  # 실패한 실행은 마지막에 한 번 더 해 본다
+        todo = all_runs()
+        if not todo: break
+        if turn == 2: shout(f"실패한 실행 {len(todo)}번을 한 번 더 해 볼게요: {[tag(*x) for x in todo]}")
+        if not one_turn(n, todo, t0): break
+    merge_rows(); left = all_runs(); done = f"걸린 시간 {(time.time()-t0)/60:.1f}분"
+    if left: shout(f"{done} | 못 끝낸 실행이 {len(left)}번 있어요: {[tag(*x) for x in left]}\n위의 '오류' 줄을 봐 주세요. 이 Output을 Add Input으로 붙이고 다시 돌리면 끝난 것은 건너뛰어요")
+    else: print(f"\n{done} | 모두 끝났어요")
+
+def one_turn(n, todo, t0):
+    """GPU마다 worker 하나. 실행 하나가 실패하면 그 worker는 끝나고, 새 worker가 남은 실행을 이어서 한다.
+    CUDA 오류가 나면 그 프로세스의 GPU는 다시 쓸 수 없어서, 프로세스를 새로 띄워야 한다"""
     shutil.rmtree(CLAIM, ignore_errors=True); CLAIM.mkdir()
-    t0 = time.time(); ws = []
-    for g in range(min(n, max(len(todo), 1))):
-        env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(g), "PYTHONUNBUFFERED": "1", "VISA_T0": str(t0), "VISA_TODO": str(todo),
-               "OMP_NUM_THREADS": str(max(1, os.cpu_count() // n))}
-        log = LOG / f"gpu{g}.log"; log.write_text("")
-        ws.append([g, subprocess.Popen([sys.executable, os.path.abspath(__file__), "worker", str(g)], env=env, stdout=open(log, "a"), stderr=subprocess.STDOUT), log, 0, False])
+    def start(g, first):
+        env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(g), "PYTHONUNBUFFERED": "1", "VISA_T0": str(t0), "VISA_TODO": str(todo), "VISA_FIRST": str(int(first)),
+               **{k: str(max(1, os.cpu_count() // n)) for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")}}
+        return subprocess.Popen([sys.executable, os.path.abspath(__file__), "worker", str(g)], env=env, stdout=open(LOG / f"gpu{g}.log", "a"), stderr=subprocess.STDOUT)
+    ws = [dict(g=g, p=start(g, True), pos=len((LOG / f"gpu{g}.log").read_text(errors="replace")), over=False, claims=0) for g in range(min(n, len(todo)))]; checked = True
     try:
-        while not all(w[4] for w in ws):                                 # 자세한 기록은 gpu0.log, gpu1.log 에 남기고 여기엔 중요한 줄만 옮긴다
+        while not all(w["over"] for w in ws):                            # 자세한 기록은 gpu0.log, gpu1.log 에 남기고 여기엔 중요한 줄만 옮긴다
             time.sleep(2)
             for w in ws:
-                g, p, log, pos, over = w
-                if over: continue
-                code = p.poll()                                          # 끝났는지 먼저 보고 읽어야 마지막 줄을 안 놓친다
-                text = log.read_text(errors="replace"); new = text[pos:] if code is not None else text[pos:text.rfind("\n") + 1]
-                w[3] = pos + len(new)
+                if w["over"]: continue
+                g, code = w["g"], w["p"].poll()                          # 끝났는지 먼저 보고 읽어야 마지막 줄을 안 놓친다
+                text = (LOG / f"gpu{g}.log").read_text(errors="replace"); new = text[w["pos"]:] if code is not None else text[w["pos"]:text.rfind("\n") + 1]
+                w["pos"] += len(new)
                 for l in new.split("\n"):
                     if l.startswith(("=====", "결과", "오류", "멈춤", "GPU:", "확인", "주의", "[진행]")): print(f"[GPU {g}] {l}", flush=True)
-                if code is not None:
-                    w[4] = True
-                    if code: print(f"\n[GPU {g}] 오류가 있었어요 (코드 {code}). 나머지 GPU는 계속 돌아요.\n" + "\n".join(text.split("\n")[-25:]), flush=True)
+                if code is None: continue
+                if code == 0: w["over"] = True; continue
+                now = len(list(CLAIM.iterdir())); shout(f"[GPU {g}] 오류가 있었어요 (코드 {code})\n" + "\n".join(text[-6000:].split("\n")[-15:]))
+                if code == 5: checked = False                            # 시작 확인에서 걸렸다. 돌려 봐야 모두 실패하니 멈춘다
+                if code == 5 or now >= len(todo) or now == w["claims"]: w["over"] = True; continue
+                w["claims"] = now; print(f"[GPU {g}] 새로 띄워서 남은 실행을 이어서 해요", flush=True); w["p"] = start(g, False)
     finally:
         for w in ws:
-            if w[1].poll() is None: w[1].terminate()
-    merge_rows(); left = all_runs()
-    print(f"\n걸린 시간 {(time.time()-t0)/60:.1f}분 | " + (f"못 끝낸 실행 {left}. 이 Output을 Add Input으로 붙이고 다시 돌리면 이어서 해요" if left else "모두 끝났어요"))
+            if w["p"].poll() is None: w["p"].terminate()
+    return checked
 
 # ── 4. 모델: 특징 뽑기와 점수 계산은 anomalib, 맞추기(fit)만 GPU 메모리와 시간에 맞게 다시 썼다 ──────
 def build(method, seed, dev):
@@ -190,8 +229,9 @@ def fit_patchcore(m, x, dev, batch=32, ratio=CORESET, log=False):
         bank[a*per:a*per+len(e)] = e
     m.memory_bank = bank[coreset(bank, ratio, log)].clone()
 
-def fit_padim(m, x, dev, batch=32):
-    """anomalib은 특징과 공분산을 한꺼번에 올려 T4 메모리(16GB)를 넘긴다. 사진을 두 번 훑으며 더하는 방식이라 결과는 같고 메모리는 덜 쓴다"""
+def fit_padim(m, x, dev, batch=32, upto=None):
+    """anomalib은 특징과 공분산을 한꺼번에 올려 T4 메모리(16GB)를 넘긴다. 사진을 두 번 훑으며 더하는 방식이라 결과는 같고 메모리는 덜 쓴다.
+    역행렬은 CPU(numpy)에서 구한다. 550x550 여러 개를 GPU에서 한꺼번에 구하면 T4의 CUDA(MAGMA)가 오류로 죽는다. upto 는 시작 확인용으로, 앞의 몇 자리만 구한다"""
     import torch
     n = len(x); go = lambda: (embed(m, to_input(x[a:a+batch], dev)).flatten(2) for a in range(0, n, batch))   # B x 550 x 위치 수
     mean = sum(e.sum(0) for e in go()) / n                                # 위치마다의 평균
@@ -199,10 +239,24 @@ def fit_padim(m, x, dev, batch=32):
     for e in go():
         d = (e - mean).permute(2, 0, 1); cov.baddbmm_(d.transpose(1, 2), d)
     cov /= n - 1; cov.diagonal(dim1=1, dim2=2).add_(0.01 + 1e-5)          # 대각선에 더하는 값도 anomalib과 같다
-    for a in range(0, L, 128): cov[a:a+128] = torch.linalg.inv(cov[a:a+128])
+    eye = torch.eye(C, device=dev)
+    for a in range(0, upto or L, 128):
+        inv = torch.from_numpy(np.linalg.inv(cov[a:a+128].cpu().numpy())).to(dev)
+        off = float((cov[a:a+128] @ inv - eye).abs().max())               # 원래 행렬과 곱하면 1이 나와야 한다
+        if not off < 0.01: raise RuntimeError(f"역행렬이 틀렸어요 (자리 {a}부터, 어긋난 정도 {off})")
+        cov[a:a+128] = inv
     m.gaussian.mean, m.gaussian.inv_covariance = mean, cov
 
 FIT = {"patchcore": fit_patchcore, "padim": fit_padim}
+
+def check_size(dev):
+    """진짜 크기(특징 550개, 자리 4,096개)로 PaDiM을 한 번 거쳐 본다. 메모리가 모자라거나 GPU 계산이 죽으면 여기서 바로 드러난다"""
+    import torch
+    t = time.time(); x, xte, _, _ = load_board(BOARDS[0]); m = build("padim", SEEDS[0], dev); fit_padim(m, x[:32], dev, upto=128); s, a = predict(m, xte[:8], dev)
+    if dev == "cuda": torch.cuda.synchronize()
+    ok = bool(np.isfinite(s).all() and np.isfinite(a).all()); L, C, _ = m.gaussian.inv_covariance.shape
+    print(f"확인 | 진짜 크기({C}x{C}, 자리 {L}개)로 PaDiM이 끝까지 됨: {ok} | {time.time()-t:.0f}초" + (f" | GPU 메모리 최대 {torch.cuda.max_memory_allocated()/1e9:.1f}GB" if dev == "cuda" else ""))
+    if not ok: raise RuntimeError("PaDiM 점수가 숫자가 아니에요")
 
 def predict(m, x, dev, batch=8):
     import torch
@@ -274,7 +328,12 @@ def worker(g):
     gpu = torch.cuda.get_device_name(0) if dev == "cuda" else "cpu"
     print("GPU:", gpu, "| torch", torch.__version__, "| anomalib", anomalib.__version__)
     if anomalib.__version__ != ANOMALIB: print(f"주의: anomalib 버전이 {ANOMALIB}이 아니에요")
-    check_fit(dev); longest = failed = 0
+    if os.environ.get("VISA_FIRST") == "1":
+        try:
+            check_fit(dev); check_size(dev)
+        except BaseException as e: print(f"\n오류: 시작 확인에서 멈췄어요. {type(e).__name__}: {e}"); traceback.print_exc(); sys.stdout.flush(); sys.stderr.flush(); os._exit(5)
+        if dev == "cuda": torch.cuda.empty_cache()
+    longest = 0
     for k, (method, b, seed) in enumerate(todo):
         if (time.time() - T0 + longest * 1.1) / 3600 > LIMIT_H: print("멈춤: 시간이 모자라 새 실행을 시작하지 않아요"); break
         try: (CLAIM / tag(method, b, seed)).mkdir()                      # 폴더 만들기는 한쪽만 성공한다. 먼저 만든 쪽이 이 실행을 맡는다
@@ -285,7 +344,7 @@ def worker(g):
             m = build(method, seed, dev); FIT[method](m, xtr, dev, **({"log": True} if method == "patchcore" else {}))
             if dev == "cuda": torch.cuda.synchronize()
             fit_min = (time.time() - t) / 60
-            if (b, seed) == (BOARDS[0], SEEDS[0]): save_state(method, m)  # 속도를 잴 때 다시 쓴다
+            if b == BOARDS[0] and not (MODELS / f"{method}.pt").exists(): save_state(method, m)   # 속도를 잴 때 다시 쓴다. 속도는 크기에만 달려 있어 시드는 상관없다
             scores, maps = predict(m, xte, dev); res, peak = grade(scores, maps, masks)
             meta.assign(score=scores, peak_hit=peak)[["image", "label", "defect", "score", "peak_hit"]].to_csv(LOG / f"scores_{tag(method, b, seed)}.csv", index=False)
             np.savez_compressed(LOG / f"maps_{tag(method, b, seed)}.npz", maps=maps.reshape(len(maps), 64, 4, 64, 4).mean((2, 4)).astype("float16"))   # 나중에 그림을 다시 그릴 때 쓴다
@@ -294,15 +353,15 @@ def worker(g):
             tmp = LOG / f".row_{tag(method, b, seed)}"; pd.DataFrame([row]).to_csv(tmp, index=False); os.replace(tmp, LOG / f"row_{tag(method, b, seed)}.csv"); merge_rows()   # 이 파일까지 써져야 '끝난 실행'이 된다
             longest = max(longest, time.time() - t)
             print(f"결과 | {KO[method]} | {b} | 시드 {seed} | 이미지 AUROC {res['image_auroc']*100:.1f} | recall {res['recall']*100:.0f}에서 FPR {res['fpr']*100:.1f}, precision {res['precision']*100:.1f} | AUPRO {res['aupro']*100:.1f} | {row['total_min']}분")
-        except Exception: failed += 1; print(f"\n오류: {method} {b} 시드 {seed} 실패"); traceback.print_exc()
+        except Exception:                                                # CUDA 오류 뒤에는 이 프로세스에서 GPU를 못 쓴다. 바로 끝내면 launch 가 새로 띄운다
+            print(f"\n오류: {method} {b} 시드 {seed} 실패"); traceback.print_exc(); sys.stdout.flush(); sys.stderr.flush(); os._exit(3)
         m = None
         if dev == "cuda": torch.cuda.empty_cache()
-    sys.exit(1 if failed else 0)
 
 def save_state(method, m):
     import torch
     keep = {"memory_bank": m.memory_bank} if method == "patchcore" else {"mean": m.gaussian.mean, "inv_covariance": m.gaussian.inv_covariance}
-    f = MODELS / f"{method}.pt"; torch.save(keep, f"{f}.part"); os.replace(f"{f}.part", f)
+    f = MODELS / f"{method}.pt"; part = f"{f}.{os.getpid()}"; torch.save(keep, part); os.replace(part, f)
 
 # ── 7. speed: 한 장씩 넣어 걸리는 시간 ─────────────────────────────────────
 def speed():
@@ -341,9 +400,10 @@ def speed():
 # ── 8. figures: 점수가 가장 낮은 불량과 가장 높은 정상 ────────────────────────────
 def figures():
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-    (LOG / "figures").mkdir(exist_ok=True); s = SEEDS[0]
+    (LOG / "figures").mkdir(exist_ok=True)
     for method in METHODS:
-        bs = [b for b in BOARDS if (LOG / f"scores_{tag(method, b, s)}.csv").exists() and (CACHE / f"{b}.csv").exists()]
+        have = [z for z in SEEDS if all((LOG / f"maps_{tag(method, b, z)}.npz").exists() for b in BOARDS)]; s = have[0] if have else SEEDS[0]   # 지도가 다 있는 시드
+        bs = [b for b in BOARDS if all((LOG / f"{k}_{tag(method, b, s)}.{e}").exists() for k, e in (("scores", "csv"), ("maps", "npz"))) and (CACHE / f"{b}.csv").exists()]
         if not bs: continue
         fig, ax = plt.subplots(len(bs), 8, figsize=(20, 2.7 * len(bs)), squeeze=False)
         for r, b in enumerate(bs):
@@ -380,6 +440,7 @@ def summary():
     if not SUMMARY.exists(): print("끝난 실행이 없어요. 위 칸의 오류를 봐 주세요"); return
     d = pd.read_csv(SUMMARY); line = lambda *c: print("| " + " | ".join(map(str, c)) + " |")
     pct = ["image_auroc", "image_ap", "recall", "fpr", "precision", "cross_fnr", "cross_fpr", "peak_hit", "pixel_auroc", "pixel_ap", "aupro"]; d[pct] *= 100
+    if all_runs(): shout(f"아직 못 끝낸 실행이 {len(all_runs())}번 있어요: {[tag(*x) for x in all_runs()]}\n표에는 끝난 것만 나와요")
     if TEST_RUN: print("시험이라 점수는 아무 뜻이 없어요. 표가 끝까지 나오면 정상이에요")
     bs = [b for b in BOARDS if b in set(d.board)]
     for col, name in (("fpr", "FPR (%, recall 99% 이상에서. 정상 사진을 불량이라고 부른 비율, 낮을수록 좋다)"), ("precision", "precision (%, 같은 기준선에서. 불량이라고 부른 것 중 진짜 불량)"), ("image_auroc", "이미지 AUROC (%)"), ("image_ap", "이미지 AP (%)"), ("aupro", "AUPRO (%)"), ("pixel_auroc", "픽셀 AUROC (%)"),

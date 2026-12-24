@@ -1,0 +1,6 @@
+method,part,median_ms,p95_ms,stored_mb,peak_mb,images,gpu
+공통,사진 읽고 줄이기 (CPU),15.96,18.34,,,200,Tesla T4
+PatchCore,특징 뽑기까지,11.75,12.04,,,200,Tesla T4
+PatchCore,점수와 지도까지 (전체),113.74,116.01,569.0,1259.0,200,Tesla T4
+PaDiM,특징 뽑기까지,12.04,12.46,,,200,Tesla T4
+PaDiM,점수와 지도까지 (전체),34.65,35.01,4956.0,5142.0,200,Tesla T4
