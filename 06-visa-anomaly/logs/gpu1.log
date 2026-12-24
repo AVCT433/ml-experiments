@@ -1,0 +1,42 @@
+GPU: Tesla T4 | torch 2.11.0+cu130 | anomalib 2.9.1
+/usr/local/lib/python3.13/dist-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+/usr/local/lib/python3.13/dist-packages/anomalib/models/image/dinomaly/components/layers.py:22: FutureWarning: The anomalib.models.components.dinov2 package is deprecated and will be removed in a future release. Please use the timm-based feature extractor instead: anomalib.models.components.feature_extractors.TimmFeatureExtractor
+  from anomalib.models.components.dinov2.layers import Attention, DropPath, LayerScale, MemEffAttention
+Selecting Coreset Indices.:   0%|          | 0/299 [00:00<?, ?it/s]Selecting Coreset Indices.:   0%|          | 1/299 [00:00<00:53,  5.54it/s]Selecting Coreset Indices.: 100%|██████████| 299/299 [00:00<00:00, 1146.97it/s]
+확인 | 조각 고르기가 anomalib과 같음: True | 공분산이 anomalib과 같음: True
+확인 | 진짜 크기(550x550, 자리 4096개)로 PaDiM이 끝까지 됨: True | 13초 | GPU 메모리 최대 7.2GB
+
+===== 1/20 | PaDiM | pcb1 | 시드 42 =====
+결과 | PaDiM | pcb1 | 시드 42 | 이미지 AUROC 87.0 | recall 99에서 FPR 43.0, precision 69.7 | AUPRO 88.0 | 3.05분
+
+===== 4/20 | PaDiM | pcb4 | 시드 42 =====
+결과 | PaDiM | pcb4 | 시드 42 | 이미지 AUROC 92.9 | recall 99에서 FPR 24.8, precision 79.8 | AUPRO 81.6 | 2.69분
+
+===== 6/20 | PaDiM | pcb2 | 시드 43 =====
+결과 | PaDiM | pcb2 | 시드 43 | 이미지 AUROC 82.8 | recall 99에서 FPR 86.0, precision 53.5 | AUPRO 78.5 | 2.64분
+
+===== 8/20 | PaDiM | pcb4 | 시드 43 =====
+결과 | PaDiM | pcb4 | 시드 43 | 이미지 AUROC 92.2 | recall 99에서 FPR 28.7, precision 77.3 | AUPRO 81.7 | 2.73분
+
+===== 10/20 | PatchCore | pcb2 | 시드 43 =====
+[진행] 기억할 조각 92,262개 고르는 중, 8분쯤 남음
+결과 | PatchCore | pcb2 | 시드 43 | 이미지 AUROC 92.6 | recall 99에서 FPR 53.0, precision 65.1 | AUPRO 84.2 | 9.46분
+
+===== 11/20 | PatchCore | pcb3 | 시드 43 =====
+[진행] 기억할 조각 92,672개 고르는 중, 9분쯤 남음
+결과 | PatchCore | pcb3 | 시드 43 | 이미지 AUROC 92.9 | recall 99에서 FPR 58.4, precision 62.7 | AUPRO 76.6 | 9.52분
+
+===== 13/20 | PaDiM | pcb1 | 시드 44 =====
+결과 | PaDiM | pcb1 | 시드 44 | 이미지 AUROC 86.5 | recall 99에서 FPR 49.0, precision 66.9 | AUPRO 88.7 | 2.41분
+
+===== 15/20 | PaDiM | pcb3 | 시드 44 =====
+결과 | PaDiM | pcb3 | 시드 44 | 이미지 AUROC 81.0 | recall 99에서 FPR 86.1, precision 53.2 | AUPRO 70.3 | 2.59분
+
+===== 17/20 | PatchCore | pcb1 | 시드 44 =====
+[진행] 기억할 조각 92,569개 고르는 중, 9분쯤 남음
+결과 | PatchCore | pcb1 | 시드 44 | 이미지 AUROC 93.2 | recall 99에서 FPR 35.0, precision 73.9 | AUPRO 89.8 | 9.49분
+
+===== 19/20 | PatchCore | pcb3 | 시드 44 =====
+[진행] 기억할 조각 92,672개 고르는 중, 9분쯤 남음
+결과 | PatchCore | pcb3 | 시드 44 | 이미지 AUROC 93.3 | recall 99에서 FPR 49.5, precision 66.4 | AUPRO 75.9 | 9.52분
