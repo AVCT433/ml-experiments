@@ -7,6 +7,8 @@
 | 01 | [LoRA 논문 재현](01-lora-reproduction/) | 파라미터 0.24%만 학습해도 전체 학습과 비슷한가? (RoBERTa-base, SST-2) | LoRA 20에폭 94.50%, 전체 학습 2에폭 94.61% |
 | 02 | [LoRA 붙이는 위치 비교](02-lora-placement/) | query·value 말고 다른 선형층에도 붙이면 정확도가 달라지나? (RoBERTa-base, SST-2) | 20에폭 마지막 정확도 평균 94.04~94.57% (5설정, 시드 3개씩) |
 | 03 | [학습 사진 줄이기](03-pcb-detection/) | 학습 사진을 900장에서 270장, 90장으로 줄이면 처음 보는 기판에서 불량을 얼마나 더 놓칠까? (YOLOv8s, DeepPCB) | recall 96.8% → 95.6% → 90.4%, 둘 다 기준상 나빠짐 (시드 3개씩). short를 가장 많이 놓침 |
+| 04 | [정상 기판 사진 함께 넣기](04-pcb-template/) | 정상 기판 사진을 입력에 함께 넣으면 recall과 precision이 높아질까? (YOLOv8s, DeepPCB) | recall 900장 94.2% → 98.4%, 90장 90.2% → 96.3% (시드 3개씩, 기준상 높아짐). precision 900장 96.1% → 97.9%, 90장 91.3% → 96.5%. 판정에 쓴 배경 FP(불량이 없는 곳을 짚은 것) 수는 90장만 기준상 크게 줄어듦 (116.7개 → 31.7개) |
+| 05 | [색 변형 켜기, 한 채널 비우기](05-pcb-color-blank/) | 색 변형을 모두 켜도 정상 사진이 도움이 될까? 검사할 사진이 두 번 들어가는 대신 한 채널을 0으로 비워도 될까? (YOLOv8s, DeepPCB) | 색 변형을 켜고 정상 사진을 넣으면 recall 96.8% → 99.0%, precision 94.3% → 98.4% (시드 3개씩, 기준상 도움이 됨). 04와 견주면 색 변형을 켠 것(recall 98.4% → 99.0%)도, 한 채널을 비운 것(98.7%)도 기준상 차이를 가릴 수 없음 |
 
 새 실험의 보고서는 [보고서 템플릿](REPORT_TEMPLATE.md)을 복사해서 쓴다.
 
@@ -33,5 +35,23 @@
   analyze_errors.py       틀린 것을 원인별로 세고 그림 2~4를 그리는 코드
   draw_examples.py        기판 사진이 들어간 그림 0, 5~10을 만드는 코드
   logs/                   실행 9번의 결과, 사진별 예측 상자, 사진을 나눈 목록, 분석 표
-  figures/                그림 11장
+  figures/                그림 12장
+04-pcb-template/
+  README.md                   실험 보고서
+  pcb_template_kaggle.ipynb   Kaggle에 올려 돌리는 노트북
+  pcb_template_kaggle.py      노트북과 같은 코드
+  analyze_template.py         틀린 것을 다시 세고 그림 0-3과 1~11을 그리는 코드
+  logs/                       실행 12번의 결과, 사진별 예측 상자, 사진을 나눈 목록, 분석 표
+  figures/                    그림 19장
+05-pcb-color-blank/
+  README.md                      실험 보고서
+  pcb_color_blank_kaggle.ipynb   Kaggle에 올려 돌리는 노트북
+  pcb_color_blank_kaggle.py      노트북과 같은 코드
+  analyze_color_blank.py         틀린 것을 다시 세고 그림 1~4를 그리는 코드
+  draw_input.py                  그림 0을 그리는 코드
+  logs/                          실행 6번의 결과, 사진별 예측 상자, 사진을 나눈 목록, 분석 표
+  figures/                       그림 6장
+tools/
+  tide.py                     저장한 예측으로 TIDE와 confusion matrix를 재는 코드 (03, 04, 05에서 쓴다)
+  README.md                   실험마다 돌리는 명령
 ```
