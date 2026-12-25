@@ -1,0 +1,2 @@
+model,seed,map50,map50_95,map_small,threshold,recall,precision,recall_at_20_wrong,hit,wrong_type,missed,bad_box,false_alarm,duplicate,n_defects,n_images,epochs,batch,img,n_train,train_min,total_min,gpu,torch,ultralytics,rfdetr
+yolov8s,42,0.80656,0.47311,0.38714,0.47,0.77468,0.83268,0.69428,3170,110,812,261,219,47,4092,2051,100,16,640,7808,168.6,169.2,Tesla T4,2.11.0+cu130,8.4.253,1.14.0

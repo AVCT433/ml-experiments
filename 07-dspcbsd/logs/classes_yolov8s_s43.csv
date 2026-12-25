@@ -1,0 +1,10 @@
+model,seed,cls,n_defects,recall,precision,ap50
+yolov8s,43,short,169,0.85207,0.81356,0.85618
+yolov8s,43,spur,929,0.77503,0.83045,0.8085
+yolov8s,43,spurious_copper,285,0.8,0.80851,0.7821
+yolov8s,43,open,338,0.85799,0.8169,0.86715
+yolov8s,43,mousebite,546,0.76007,0.85216,0.80018
+yolov8s,43,hole_breakout,608,0.94901,0.89596,0.97074
+yolov8s,43,scratch,448,0.66295,0.73881,0.69167
+yolov8s,43,conductor_foreign,423,0.6383,0.75209,0.67639
+yolov8s,43,base_foreign,346,0.86127,0.85879,0.86339

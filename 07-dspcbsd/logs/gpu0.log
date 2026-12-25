@@ -1,0 +1,821 @@
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/dsp07/gpu0/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+GPU: gpu Tesla T4 | torch 2.11.0+cu130 | ultralytics 8.4.253 | rfdetr 1.14.0 | 사진 준비 일꾼 2
+
+===== RF-DETR Large | 시드 42 =====
+[2026-12-24 04:57:55] [INFO] rf-detr - File /tmp/dsp07/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-24 04:57:57] [INFO] rf-detr - File /tmp/dsp07/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-24 04:57:58] [WARNING] rf-detr - Checkpoint has 90 classes but model is configured for 9. The detection head will be re-initialized to 9 classes.
+[2026-12-24 04:57:59] [INFO] rf-detr - File /tmp/dsp07/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-24 04:58:00] [WARNING] rf-detr - Checkpoint has 90 classes but model is configured for 9. The detection head will be re-initialized to 9 classes.
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+/usr/local/lib/python3.13/dist-packages/lightning_fabric/loggers/csv_logs.py:268: Experiment logs directory /tmp/dsp07/gpu0/check_rfdetr_4/ exists and is not empty. Previous log files in this directory will be deleted when the new ones are saved!
+[2026-12-24 04:58:00] [INFO] rf-detr - Building Roboflow train dataset with square resize at resolution 864
+/usr/local/lib/python3.13/dist-packages/rfdetr/datasets/coco.py:1315: UserWarning: RF-DETR has changed the default training augmentation backend from Albumentations (cv2 INTER_LINEAR, no antialias) to torchvision (BILINEAR + antialias=True). Pixel values will differ slightly from previous versions; mAP may drift on existing benchmarks. To restore the previous behaviour, install rfdetr[augment] and pass aug_config=AUG_CONFIG from rfdetr.datasets.aug_configs.
+  transforms=make_coco_transforms_square_div_64(
+creating index...
+index created!
+[2026-12-24 04:58:00] [INFO] rf-detr - Building Roboflow val dataset with square resize at resolution 864
+creating index...
+index created!
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/callbacks/model_checkpoint.py:881: Checkpoint directory /tmp/dsp07/gpu0/check_rfdetr_4 exists and is not empty.
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+Loading `train_dataloader` to estimate number of stepping batches.
+[2026-12-24 04:58:01] [INFO] rf-detr - Training with uniform sampler because dataset is too small: 16 < 80
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/loops/fit_loop.py:321: The number of training batches (20) is smaller than the logging interval Trainer(log_every_n_steps=50). Set a lower value for log_every_n_steps if you want to see logs for the training epoch.
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/utilities/model_summary/model_summary.py:242: Precision 16-mixed is not supported by the model summary.  Estimated model size in MB will not be accurate. Using 32 bits instead.
+┏━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━┳━━━━━━━┓
+┃   ┃ Name        ┃ Type         ┃ Params ┃ Mode  ┃ FLOPs ┃
+┡━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━╇━━━━━━━┩
+│ 0 │ model       │ LWDETR       │ 34.0 M │ train │     0 │
+│ 1 │ criterion   │ SetCriterion │      0 │ train │     0 │
+│ 2 │ postprocess │ PostProcess  │      0 │ train │     0 │
+└───┴─────────────┴──────────────┴────────┴───────┴───────┘
+Trainable params: 34.0 M                                                        
+Non-trainable params: 0                                                         
+Total params: 34.0 M                                                            
+Total estimated model params size (MB): 136.072                                 
+Modules in train mode: 483                                                      
+Modules in eval mode: 0                                                         
+Total FLOPs: 0                                                                  
+Seed set to 0
+/usr/local/lib/python3.13/dist-packages/rfdetr/models/_assignment.py:83: RuntimeWarning: Triton linear-assignment support is unavailable for this CUDA input; using SciPy on CPU.
+  rows, cols = torch_linear_assignment.batch_linear_assignment_indices(stacked, validate="off")
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/core/module.py:1333: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+[2026-12-24 04:58:18] [INFO] rf-detr - Skipping validation-loss computation: compute_val_loss='auto' found no scheduler or callback monitoring 'val/loss', so no 'val/loss' metric is logged this run. Set compute_val_loss=True to log it every validation epoch (for example to read the curve from metrics.csv, TensorBoard, or Weights & Biases).
+            Val (ema) (Epoch 1/1) — Overall Metrics             
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ 50:95  │   50   │   75   │  @500  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ 0.0000 │ 0.0000 │ 0.0000 │ 0.0000 │ 0.0000 │ 0.0000 │ 0.0000 │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+`Trainer.fit` stopped: `max_epochs=1` reached.
+[2026-12-24 04:58:21] [INFO] rf-detr - EMA metric never improved; saved final EMA weights as checkpoint_best_ema.pth
+[2026-12-24 04:58:23] [INFO] rf-detr - Best total checkpoint saved from EMA (regular=0.0000, ema=0.0000)
+[2026-12-24 04:58:24] [INFO] rf-detr - Loaded best weights from /tmp/dsp07/gpu0/check_rfdetr_4/checkpoint_best_total.pth into the model.
+[2026-12-24 04:58:25] [WARNING] rf-detr - Model is not optimized for inference. Latency may be higher than expected. Create predictor = native_model.inference(...) and use predictor.predict(...). For a checkpoint, first load native_model = RFDETR.from_checkpoint(...).
+
+확인 | RF-DETR Large가 진짜 크기로 학습부터 예측까지 됨 | 배치 4 | 59초 | GPU 메모리 최대 5.1GB
+[2026-12-24 04:58:27] [INFO] rf-detr - File /tmp/dsp07/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-24 04:58:28] [INFO] rf-detr - File /tmp/dsp07/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-24 04:58:28] [WARNING] rf-detr - Checkpoint has 90 classes but model is configured for 9. The detection head will be re-initialized to 9 classes.
+[2026-12-24 04:58:30] [INFO] rf-detr - File /tmp/dsp07/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-24 04:58:30] [WARNING] rf-detr - Checkpoint has 90 classes but model is configured for 9. The detection head will be re-initialized to 9 classes.
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+/usr/local/lib/python3.13/dist-packages/lightning_fabric/loggers/csv_logs.py:268: Experiment logs directory /kaggle/working/ckpt/rfdetr_s42/ exists and is not empty. Previous log files in this directory will be deleted when the new ones are saved!
+[2026-12-24 04:58:31] [INFO] rf-detr - Building Roboflow train dataset with square resize at resolution 704
+[2026-12-24 04:58:31] [INFO] rf-detr - Using multi-scale training with square resize and scales: [864]
+/usr/local/lib/python3.13/dist-packages/rfdetr/datasets/coco.py:1315: UserWarning: RF-DETR has changed the default training augmentation backend from Albumentations (cv2 INTER_LINEAR, no antialias) to torchvision (BILINEAR + antialias=True). Pixel values will differ slightly from previous versions; mAP may drift on existing benchmarks. To restore the previous behaviour, install rfdetr[augment] and pass aug_config=AUG_CONFIG from rfdetr.datasets.aug_configs.
+  transforms=make_coco_transforms_square_div_64(
+creating index...
+index created!
+[2026-12-24 04:58:31] [INFO] rf-detr - Building Roboflow val dataset with square resize at resolution 704
+[2026-12-24 04:58:31] [INFO] rf-detr - Using multi-scale training with square resize and scales: [864]
+creating index...
+index created!
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/callbacks/model_checkpoint.py:881: Checkpoint directory /kaggle/working/ckpt/rfdetr_s42 exists and is not empty.
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+Loading `train_dataloader` to estimate number of stepping batches.
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/utilities/model_summary/model_summary.py:242: Precision 16-mixed is not supported by the model summary.  Estimated model size in MB will not be accurate. Using 32 bits instead.
+┏━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━┳━━━━━━━┓
+┃   ┃ Name        ┃ Type         ┃ Params ┃ Mode  ┃ FLOPs ┃
+┡━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━╇━━━━━━━┩
+│ 0 │ model       │ LWDETR       │ 33.6 M │ train │     0 │
+│ 1 │ criterion   │ SetCriterion │      0 │ train │     0 │
+│ 2 │ postprocess │ PostProcess  │      0 │ train │     0 │
+└───┴─────────────┴──────────────┴────────┴───────┴───────┘
+Trainable params: 33.6 M                                                        
+Non-trainable params: 0                                                         
+Total params: 33.6 M                                                            
+Total estimated model params size (MB): 134.567                                 
+Modules in train mode: 483                                                      
+Modules in eval mode: 0                                                         
+Total FLOPs: 0                                                                  
+Seed set to 42
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/core/module.py:1333: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+[2026-12-24 05:13:23] [INFO] rf-detr - Skipping validation-loss computation: compute_val_loss='auto' found no scheduler or callback monitoring 'val/loss', so no 'val/loss' metric is logged this run. Set compute_val_loss=True to log it every validation epoch (for example to read the curve from metrics.csv, TensorBoard, or Weights & Biases).
+            Val (ema) (Epoch 1/10) — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ 50:95  │   50   │   75   │  @500  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ 0.4340 │ 0.7558 │ 0.4423 │ 0.6444 │ 0.6769 │ 0.6411 │ 0.7387 │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-24 05:13:35] [INFO] rf-detr - Best EMA metric improved to 0.4340 (epoch 0)
+
+[진행] rfdetr_s42: 1/10에폭 | 기준선용 사진 mAP50 75.6
+            Val (ema) (Epoch 2/10) — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ 50:95  │   50   │   75   │  @500  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ 0.4871 │ 0.8262 │ 0.4988 │ 0.6579 │ 0.7763 │ 0.7878 │ 0.7685 │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-24 05:28:52] [INFO] rf-detr - Best EMA metric improved to 0.4871 (epoch 1)
+
+[시간] rfdetr_s42: 1에폭 15.3분 → 남은 8에폭 약 2.0시간
+
+[진행] rfdetr_s42: 2/10에폭 | 기준선용 사진 mAP50 82.6
+            Val (ema) (Epoch 3/10) — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ 50:95  │   50   │   75   │  @500  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ 0.5183 │ 0.8573 │ 0.5461 │ 0.6766 │ 0.7981 │ 0.8186 │ 0.7829 │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-24 05:44:03] [INFO] rf-detr - Best EMA metric improved to 0.5183 (epoch 2)
+
+[진행] rfdetr_s42: 3/10에폭 | 기준선용 사진 mAP50 85.7
+            Val (ema) (Epoch 4/10) — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ 50:95  │   50   │   75   │  @500  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ 0.5231 │ 0.8614 │ 0.5667 │ 0.6661 │ 0.8145 │ 0.8178 │ 0.8147 │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-24 05:59:00] [INFO] rf-detr - Best EMA metric improved to 0.5231 (epoch 3)
+
+[진행] rfdetr_s42: 4/10에폭 | 기준선용 사진 mAP50 86.1
+            Val (ema) (Epoch 5/10) — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ 50:95  │   50   │   75   │  @500  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ 0.5241 │ 0.8613 │ 0.5661 │ 0.6672 │ 0.8117 │ 0.8386 │ 0.7899 │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-24 06:14:10] [INFO] rf-detr - Best EMA metric improved to 0.5241 (epoch 4)
+
+[진행] rfdetr_s42: 5/10에폭 | 기준선용 사진 mAP50 86.1
+            Val (ema) (Epoch 6/10) — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ 50:95  │   50   │   75   │  @500  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ 0.5326 │ 0.8702 │ 0.5583 │ 0.6687 │ 0.8151 │ 0.8385 │ 0.7964 │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-24 06:29:10] [INFO] rf-detr - Best EMA metric improved to 0.5326 (epoch 5)
+
+[진행] rfdetr_s42: 6/10에폭 | 기준선용 사진 mAP50 87.0
+            Val (ema) (Epoch 7/10) — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ 50:95  │   50   │   75   │  @500  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ 0.5377 │ 0.8769 │ 0.5713 │ 0.6681 │ 0.8319 │ 0.8525 │ 0.8148 │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-24 06:44:22] [INFO] rf-detr - Best EMA metric improved to 0.5377 (epoch 6)
+
+[진행] rfdetr_s42: 7/10에폭 | 기준선용 사진 mAP50 87.7
+            Val (ema) (Epoch 8/10) — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ 50:95  │   50   │   75   │  @500  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ 0.5405 │ 0.8757 │ 0.5803 │ 0.6707 │ 0.8279 │ 0.8664 │ 0.7959 │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-24 06:59:31] [INFO] rf-detr - Best EMA metric improved to 0.5405 (epoch 7)
+
+[진행] rfdetr_s42: 8/10에폭 | 기준선용 사진 mAP50 87.6
+            Val (ema) (Epoch 9/10) — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ 50:95  │   50   │   75   │  @500  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ 0.5393 │ 0.8773 │ 0.5693 │ 0.6661 │ 0.8231 │ 0.8442 │ 0.8049 │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+
+[진행] rfdetr_s42: 9/10에폭 | 기준선용 사진 mAP50 87.7
+           Val (ema) (Epoch 10/10) — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ 50:95  │   50   │   75   │  @500  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ 0.5374 │ 0.8754 │ 0.5673 │ 0.6699 │ 0.8232 │ 0.8584 │ 0.7932 │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+`Trainer.fit` stopped: `max_epochs=10` reached.
+[2026-12-24 07:30:26] [INFO] rf-detr - Best total checkpoint saved from EMA (regular=0.0000, ema=0.5405)
+[2026-12-24 07:30:26] [INFO] rf-detr - Loaded best weights from /kaggle/working/ckpt/rfdetr_s42/checkpoint_best_total.pth into the model.
+
+[진행] rfdetr_s42: 학습 끝, 채점 중
+[2026-12-24 07:30:28] [WARNING] rf-detr - Model is not optimized for inference. Latency may be higher than expected. Create predictor = native_model.inference(...) and use predictor.predict(...). For a checkpoint, first load native_model = RFDETR.from_checkpoint(...).
+[2026-12-24 07:30:51] [WARNING] rf-detr - Model is not optimized for inference. Latency may be higher than expected. Create predictor = native_model.inference(...) and use predictor.predict(...). For a checkpoint, first load native_model = RFDETR.from_checkpoint(...).
+
+결과 | RF-DETR Large 시드 42 | mAP50 87.1 mAP50:95 52.0 | 기준선 0.46에서 recall 78.3 precision 86.2 | 155분
+
+===== YOLOv8s | 시드 43 =====
+New https://pypi.org/project/ultralytics/8.4.254 available 😃 Update with 'pip install -U ultralytics'
+Ultralytics 8.4.253 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+engine/trainer: agnostic_nms=False, amp=True, angle=1.0, augment=False, auto_augment=randaugment, batch=16, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=/tmp/dsp07/data/yolo/train_hold.yaml, degrees=0.0, deterministic=True, device=0, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=100, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, iou=None, kobj=1.0, line_width=None, lr0=0.0005, lrf=0.01, mask_ratio=4, max_det=None, mixup=0.0, mode=train, model=/tmp/dsp07/pretrained/yolov8s.pt, momentum=0.9, mosaic=1.0, multi_scale=0.0, name=yolov8s_s43, nbs=64, nms=None, opset=None, optimize=False, optimizer=AdamW, overlap_mask=True, patience=100, perspective=0.0, plots=False, pose=12.0, pretrained=True, profile=False, project=/kaggle/working/ckpt, quantize=None, rect=False, resume=False, retina_masks=True, rle=1.0, save=True, save_conf=False, save_crop=False, save_dir=/kaggle/working/ckpt/yolov8s_s43, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=43, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, tile=False, tile_overlap=0.2, time=None, tracker=ultralytics-tracker.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.0, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=2, workspace=None
+Overriding model.yaml nc=80 with nc=9
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1       928  ultralytics.nn.modules.conv.Conv             [3, 32, 3, 2]                 
+  1                  -1  1     18560  ultralytics.nn.modules.conv.Conv             [32, 64, 3, 2]                
+  2                  -1  1     29056  ultralytics.nn.modules.block.C2f             [64, 64, 1, True]             
+  3                  -1  1     73984  ultralytics.nn.modules.conv.Conv             [64, 128, 3, 2]               
+  4                  -1  2    197632  ultralytics.nn.modules.block.C2f             [128, 128, 2, True]           
+  5                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              
+  6                  -1  2    788480  ultralytics.nn.modules.block.C2f             [256, 256, 2, True]           
+  7                  -1  1   1180672  ultralytics.nn.modules.conv.Conv             [256, 512, 3, 2]              
+  8                  -1  1   1838080  ultralytics.nn.modules.block.C2f             [512, 512, 1, True]           
+  9                  -1  1    656896  ultralytics.nn.modules.block.SPPF            [512, 512, 5]                 
+ 10                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 11             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 12                  -1  1    591360  ultralytics.nn.modules.block.C2f             [768, 256, 1]                 
+ 13                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 14             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 15                  -1  1    148224  ultralytics.nn.modules.block.C2f             [384, 128, 1]                 
+ 16                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 17            [-1, 12]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 18                  -1  1    493056  ultralytics.nn.modules.block.C2f             [384, 256, 1]                 
+ 19                  -1  1    590336  ultralytics.nn.modules.conv.Conv             [256, 256, 3, 2]              
+ 20             [-1, 9]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 21                  -1  1   1969152  ultralytics.nn.modules.block.C2f             [768, 512, 1]                 
+ 22        [15, 18, 21]  1   2119531  ultralytics.nn.modules.head.Detect           [9, 16, None, [128, 256, 512]]
+Model summary: 129 layers, 11,139,083 parameters, 11,139,067 gradients, 28.7 GFLOPs
+
+Transferred 349/355 items from pretrained weights
+Freezing layer 'model.22.dfl.conv.weight'
+AMP: running Automatic Mixed Precision (AMP) checks...
+AMP: checks passed ✅
+train: Fast image access ✅ (ping: 0.0±0.0 ms, read: 169.3±75.2 MB/s, size: 4.7 KB)
+train: Scanning /tmp/dsp07/data/yolo/labels/train.cache... 7808 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 7808/7808 1.0Git/s 0.0s
+albumentations: Blur(p=0.01, blur_limit=(3, 7)), MedianBlur(p=0.01, blur_limit=(3, 7)), ToGray(p=0.01, method='weighted_average', num_output_channels=3), CLAHE(p=0.01, clip_limit=(1.0, 4.0), tile_grid_size=(8, 8))
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 205.1±67.2 MB/s, size: 5.7 KB)
+val: Scanning /tmp/dsp07/data/yolo/labels/hold.cache... 400 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 400/400 59.9Mit/s 0.0s
+optimizer: AdamW(lr=0.0005, momentum=0.9) with parameter groups 57 weight(decay=0.0), 64 weight(decay=0.0005), 63 bias(decay=0.0)
+Using 7808 train, 400 val images for fraction=1.0 at imgsz=640
+Using 2 dataloader workers
+Logging results to /kaggle/working/ckpt/yolov8s_s43
+Starting training for 100 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      1/100      3.26G      1.721      2.818      1.478         27        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:46
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 2.4it/s 5.3s
+                   all        400        786      0.515      0.538      0.528      0.262
+/usr/local/lib/python3.13/dist-packages/ray/train/_internal/session.py:683: UserWarning: `get_trial_id` is meant to only be called inside a function that is executed by a Tuner or Trainer. Returning `None`.
+  warnings.warn(
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      2/100      3.26G      1.594      1.725       1.37         60        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:47
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.3it/s 3.0s
+                   all        400        786      0.603      0.584      0.614      0.321
+
+[시간] yolov8s_s43: 1에폭 1.8분 → 남은 98에폭 약 3.0시간
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      3/100      3.28G      1.599      1.617      1.359         40        640: 100% ━━━━━━━━━━━━ 488/488 4.5it/s 1:49
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.4it/s 3.0s
+                   all        400        786       0.64      0.573      0.628      0.336
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      4/100      3.28G      1.568        1.5      1.333         36        640: 100% ━━━━━━━━━━━━ 488/488 4.5it/s 1:49
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.3it/s 3.0s
+                   all        400        786      0.624      0.643      0.648      0.361
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      5/100      3.28G      1.542      1.441      1.325         59        640: 100% ━━━━━━━━━━━━ 488/488 4.5it/s 1:48
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.3it/s 3.0s
+                   all        400        786      0.704      0.625      0.684      0.379
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      6/100      3.28G      1.518      1.368      1.302         38        640: 100% ━━━━━━━━━━━━ 488/488 4.5it/s 1:48
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.3it/s 3.1s
+                   all        400        786      0.658       0.66      0.694      0.382
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      7/100      3.28G      1.499      1.327      1.291         47        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:46
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.734      0.663      0.727        0.4
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      8/100      3.28G      1.499      1.314      1.286         44        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.718      0.663      0.711      0.386
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      9/100      3.28G      1.471       1.25       1.27         66        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.719       0.68      0.734       0.41
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     10/100      3.28G      1.462      1.239      1.263         57        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.728      0.693       0.74      0.415
+
+[진행] yolov8s_s43: 10/100에폭 | 기준선용 사진 mAP50 74.0
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     11/100      3.28G      1.466       1.21      1.262         69        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.755      0.673      0.758      0.421
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     12/100      3.28G      1.444      1.182      1.247         52        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.751      0.652      0.739      0.419
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     13/100      3.28G      1.421       1.15      1.242         49        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.745      0.717      0.768       0.44
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     14/100      3.28G      1.435      1.148      1.246         57        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.743      0.724      0.773      0.434
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     15/100      3.28G      1.414      1.117      1.231         54        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:44
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.4it/s 2.9s
+                   all        400        786      0.777      0.707      0.776      0.437
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     16/100      3.28G      1.415        1.1      1.232         60        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:46
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.741      0.735      0.785      0.444
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     17/100      3.28G      1.417       1.09       1.23         47        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.771       0.74      0.796       0.46
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     18/100      3.28G      1.405      1.075      1.224         37        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.776      0.748       0.79      0.448
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     19/100      3.28G      1.396      1.082      1.219         42        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.761       0.74       0.78       0.46
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     20/100      3.28G      1.385       1.06      1.208         59        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.756      0.745      0.794      0.462
+
+[진행] yolov8s_s43: 20/100에폭 | 기준선용 사진 mAP50 79.4
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     21/100      3.28G      1.378      1.043      1.211         49        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.788       0.74      0.795      0.459
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     22/100      3.28G      1.379      1.046      1.206         55        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786       0.72       0.76      0.787      0.449
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     23/100      3.28G      1.378      1.016      1.207         48        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.756      0.759        0.8      0.466
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     24/100      3.28G      1.363      1.019      1.201         38        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786       0.78      0.746      0.811      0.467
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     25/100      3.28G      1.363      1.015      1.206         36        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.782       0.78       0.82      0.478
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     26/100      3.28G      1.345     0.9976      1.194         62        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.782      0.764      0.818      0.479
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     27/100      3.28G      1.358     0.9872        1.2         52        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.9s
+                   all        400        786      0.777      0.777      0.822      0.487
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     28/100      3.28G       1.34     0.9814      1.194         35        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.812      0.753      0.825       0.48
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     29/100      3.28G      1.335     0.9736      1.187         39        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.813      0.767      0.834      0.485
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     30/100      3.28G      1.327     0.9582      1.188         44        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.795      0.756      0.828      0.487
+
+[진행] yolov8s_s43: 30/100에폭 | 기준선용 사진 mAP50 82.8
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     31/100      3.28G      1.332     0.9437      1.182         37        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.813      0.771      0.846      0.491
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     32/100      3.28G      1.318     0.9401      1.179         56        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.795      0.799      0.834       0.49
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     33/100      3.28G      1.318     0.9381      1.174         50        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.803      0.774      0.834      0.486
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     34/100      3.28G      1.314     0.9319      1.169         46        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.9s
+                   all        400        786      0.778      0.814      0.845      0.495
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     35/100      3.28G      1.307     0.9173      1.167         39        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.806      0.761       0.83      0.484
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     36/100      3.28G      1.308     0.9121       1.17         58        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.805      0.792      0.844      0.498
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     37/100      3.28G      1.303     0.9094      1.162         40        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.807      0.806       0.84        0.5
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     38/100      3.28G      1.294     0.8907      1.162         49        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.796      0.801      0.845      0.502
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     39/100      3.28G      1.302     0.8913      1.162         52        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.809      0.809      0.843      0.504
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     40/100      3.28G      1.274      0.871      1.154         46        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.3it/s 3.0s
+                   all        400        786      0.814      0.791      0.842      0.502
+
+[진행] yolov8s_s43: 40/100에폭 | 기준선용 사진 mAP50 84.2
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     41/100      3.28G      1.282      0.876      1.157         44        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.838       0.77      0.846      0.502
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     42/100      3.28G      1.263     0.8567      1.144         56        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786       0.82      0.798      0.853      0.509
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     43/100      3.28G      1.261     0.8491      1.143         55        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.8it/s 2.7s
+                   all        400        786       0.78      0.821       0.85      0.505
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     44/100      3.28G      1.272     0.8624      1.151         36        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.814      0.799      0.849      0.506
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     45/100      3.28G      1.266     0.8415       1.15         76        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.823      0.805      0.843      0.507
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     46/100      3.28G      1.262      0.836      1.142         45        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.4it/s 2.9s
+                   all        400        786       0.83      0.806      0.851      0.506
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     47/100      3.28G      1.253     0.8339      1.134         35        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.814      0.816      0.853      0.504
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     48/100      3.28G      1.242     0.8207      1.134         42        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.842      0.802      0.861      0.507
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     49/100      3.28G      1.245     0.8261      1.134         68        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.9s
+                   all        400        786      0.855      0.788      0.857      0.515
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     50/100      3.28G      1.246     0.8197      1.136         36        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.807      0.827      0.858      0.512
+
+[진행] yolov8s_s43: 50/100에폭 | 기준선용 사진 mAP50 85.8
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     51/100      3.28G      1.237     0.8069      1.127         36        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:44
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.825       0.82      0.863      0.519
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     52/100      3.28G      1.227     0.7957      1.126         33        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:44
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786        0.8      0.854      0.861      0.512
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     53/100      3.28G      1.229     0.7912      1.123         36        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:44
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.852      0.794      0.863       0.51
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     54/100      3.28G      1.223     0.7859      1.129         35        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.9s
+                   all        400        786      0.804      0.817      0.853      0.506
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     55/100      3.28G      1.216     0.7804      1.125         44        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786       0.83      0.805      0.856      0.508
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     56/100      3.28G      1.219      0.774       1.12         35        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.832      0.792      0.852      0.506
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     57/100      3.28G      1.204     0.7745      1.114         45        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.843      0.796      0.849      0.506
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     58/100      3.28G      1.197     0.7627       1.12         36        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.819      0.834      0.861      0.504
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     59/100      3.28G      1.203     0.7596      1.113         42        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.825      0.824      0.862      0.512
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     60/100      3.28G        1.2     0.7567      1.112         59        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.819       0.82      0.855      0.506
+
+[진행] yolov8s_s43: 60/100에폭 | 기준선용 사진 mAP50 85.5
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     61/100      3.28G      1.196     0.7468      1.103         45        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786       0.83      0.825      0.857      0.511
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     62/100      3.28G      1.187     0.7473      1.113         41        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:44
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.821      0.815      0.847      0.506
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     63/100      3.28G      1.187     0.7399      1.106         41        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.833       0.82      0.856      0.509
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     64/100      3.28G      1.174     0.7297      1.101         52        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.814      0.823      0.855       0.51
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     65/100      3.28G      1.167     0.7237      1.098         44        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.816      0.829      0.858      0.511
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     66/100      3.28G      1.161     0.7236      1.098         65        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.816      0.826       0.86      0.509
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     67/100      3.28G      1.173     0.7182      1.095         46        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.847       0.81      0.854      0.505
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     68/100      3.28G      1.148     0.7099      1.093         40        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.855      0.821      0.856       0.51
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     69/100      3.28G      1.152     0.7093      1.092         36        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.844      0.823       0.86      0.509
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     70/100      3.28G      1.153     0.7056      1.089         61        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.5it/s 2.9s
+                   all        400        786      0.837      0.822       0.86      0.508
+
+[진행] yolov8s_s43: 70/100에폭 | 기준선용 사진 mAP50 86.0
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     71/100      3.28G      1.145     0.7011      1.086         60        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.835       0.81       0.86      0.505
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     72/100      3.28G      1.136     0.6922      1.083         57        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.851      0.806      0.854      0.505
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     73/100      3.28G      1.136     0.6898      1.086         43        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.9s
+                   all        400        786      0.814      0.819       0.85      0.505
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     74/100      3.28G      1.122     0.6766      1.081         48        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.827      0.818       0.85      0.498
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     75/100      3.28G      1.116     0.6752      1.075         45        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.7s
+                   all        400        786       0.82      0.817      0.852      0.496
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     76/100      3.28G      1.123     0.6817      1.075         50        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.814      0.809      0.847      0.504
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     77/100      3.28G      1.123     0.6788      1.079         33        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.827      0.816      0.855      0.504
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     78/100      3.28G      1.113     0.6617      1.072         54        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.8it/s 2.7s
+                   all        400        786      0.827      0.809      0.847        0.5
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     79/100      3.28G        1.1     0.6584      1.062         34        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.822      0.811      0.848      0.503
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     80/100      3.28G      1.101     0.6618      1.067         50        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.842      0.807      0.848      0.505
+
+[진행] yolov8s_s43: 80/100에폭 | 기준선용 사진 mAP50 84.8
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     81/100      3.28G      1.092     0.6553      1.067         42        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.831      0.814      0.846      0.507
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     82/100      3.28G      1.089     0.6497      1.063         46        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.818      0.823      0.847      0.505
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     83/100      3.28G      1.089     0.6451      1.059         32        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.831      0.803      0.848      0.505
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     84/100      3.28G       1.08     0.6396      1.063         47        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.832        0.8       0.85      0.506
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     85/100      3.28G      1.086      0.647      1.063         44        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786       0.82      0.802      0.846      0.505
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     86/100      3.28G      1.083     0.6371      1.056         48        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.812      0.811      0.843      0.503
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     87/100      3.28G      1.073     0.6322      1.056         43        640: 100% ━━━━━━━━━━━━ 488/488 4.6it/s 1:45
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.7it/s 2.8s
+                   all        400        786      0.811      0.812      0.845      0.503
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     88/100      3.28G      1.068     0.6276      1.053         48        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:44
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.6it/s 2.8s
+                   all        400        786      0.836      0.798      0.841        0.5
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     89/100      3.28G      1.064     0.6177      1.055         44        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:44
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.3it/s 3.0s
+                   all        400        786      0.834      0.791      0.838      0.499
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     90/100      3.28G      1.069     0.6251      1.051         38        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:44
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.8it/s 2.7s
+                   all        400        786      0.845      0.781      0.835      0.496
+
+[진행] yolov8s_s43: 90/100에폭 | 기준선용 사진 mAP50 83.5
+Closing dataloader mosaic
+albumentations: Blur(p=0.01, blur_limit=(3, 7)), MedianBlur(p=0.01, blur_limit=(3, 7)), ToGray(p=0.01, method='weighted_average', num_output_channels=3), CLAHE(p=0.01, clip_limit=(1.0, 4.0), tile_grid_size=(8, 8))
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     91/100      3.28G       1.04     0.5254      1.048         31        640: 100% ━━━━━━━━━━━━ 488/488 4.7it/s 1:43
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 5.1it/s 2.5s
+                   all        400        786       0.84      0.785      0.834      0.498
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     92/100      3.28G      1.024     0.5094      1.041         23        640: 100% ━━━━━━━━━━━━ 488/488 4.8it/s 1:42
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 5.0it/s 2.6s
+                   all        400        786      0.832      0.789      0.833      0.498
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     93/100      3.28G      1.018     0.5073      1.036         30        640: 100% ━━━━━━━━━━━━ 488/488 4.8it/s 1:42
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 5.1it/s 2.6s
+                   all        400        786      0.823      0.796      0.832      0.496
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     94/100      3.28G      1.012     0.5055      1.038         35        640: 100% ━━━━━━━━━━━━ 488/488 4.8it/s 1:42
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 5.1it/s 2.6s
+                   all        400        786      0.818       0.79       0.83      0.495
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     95/100      3.28G      1.005     0.4987      1.032         24        640: 100% ━━━━━━━━━━━━ 488/488 4.8it/s 1:42
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 5.1it/s 2.6s
+                   all        400        786      0.816      0.795       0.83      0.496
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     96/100      3.28G      1.001     0.4948      1.034         39        640: 100% ━━━━━━━━━━━━ 488/488 4.8it/s 1:42
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 5.1it/s 2.6s
+                   all        400        786      0.829      0.786      0.831      0.497
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     97/100      3.28G     0.9949     0.4908      1.029         36        640: 100% ━━━━━━━━━━━━ 488/488 4.8it/s 1:42
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 5.0it/s 2.6s
+                   all        400        786      0.811      0.807      0.834      0.499
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     98/100      3.28G     0.9877      0.489      1.027         30        640: 100% ━━━━━━━━━━━━ 488/488 4.8it/s 1:42
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 5.0it/s 2.6s
+                   all        400        786      0.816      0.806      0.831      0.498
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     99/100      3.28G     0.9804     0.4861      1.027         35        640: 100% ━━━━━━━━━━━━ 488/488 4.8it/s 1:42
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 5.1it/s 2.6s
+                   all        400        786      0.815      0.806       0.83      0.498
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+    100/100      3.28G     0.9777      0.485      1.021         31        640: 100% ━━━━━━━━━━━━ 488/488 4.8it/s 1:42
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 5.0it/s 2.6s
+                   all        400        786      0.819      0.805      0.831      0.496
+
+[진행] yolov8s_s43: 100/100에폭 | 기준선용 사진 mAP50 83.1
+
+100 epochs completed in 3.005 hours.
+Optimizer stripped from /kaggle/working/ckpt/yolov8s_s43/weights/last.pt, 22.5MB
+Optimizer stripped from /kaggle/working/ckpt/yolov8s_s43/weights/best.pt, 22.5MB
+
+Validating /kaggle/working/ckpt/yolov8s_s43/weights/best.pt...
+Ultralytics 8.4.253 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+Model summary (fused): 72 layers, 11,129,067 parameters, 0 gradients, 28.4 GFLOPs
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 13/13 4.8it/s 2.7s
+                   all        400        786      0.824       0.82      0.863      0.519
+                 short         36         53      0.959      0.943       0.97       0.57
+                  spur         99        194      0.817      0.736      0.844      0.396
+       spurious_copper         47         58      0.817      0.849       0.87      0.469
+                  open         59         73      0.824       0.89      0.903      0.599
+             mousebite         62         95      0.854      0.768      0.852      0.406
+         hole_breakout         44         83      0.942      0.975      0.976       0.84
+               scratch         58         98      0.722      0.714       0.77      0.485
+     conductor_foreign         52         67      0.652      0.657      0.719       0.47
+          base_foreign         59         65      0.832      0.846       0.86      0.434
+Speed: 0.2ms preprocess, 5.3ms inference, 0.0ms loss, 0.6ms postprocess per image
+
+[진행] yolov8s_s43: 학습 끝, 채점 중
+
+결과 | YOLOv8s 시드 43 | mAP50 81.3 mAP50:95 48.2 | 기준선 0.43에서 recall 79.2 precision 82.6 | 181분

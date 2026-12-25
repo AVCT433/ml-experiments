@@ -1,0 +1,2 @@
+model,seed,map50,map50_95,map_small,threshold,recall,precision,recall_at_20_wrong,hit,wrong_type,missed,bad_box,false_alarm,duplicate,n_defects,n_images,epochs,batch,img,n_train,train_min,total_min,gpu,torch,ultralytics,rfdetr
+rfdetr,43,0.87132,0.52374,0.44226,0.43,0.80132,0.85346,0.76515,3279,124,689,218,184,37,4092,2051,10,4,704,7808,148.1,150.3,Tesla T4,2.11.0+cu130,8.4.253,1.14.0

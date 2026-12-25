@@ -1,0 +1,10 @@
+model,seed,cls,n_defects,recall,precision,ap50
+rfdetr,42,short,169,0.86982,0.89091,0.93594
+rfdetr,42,spur,929,0.74381,0.86052,0.84102
+rfdetr,42,spurious_copper,285,0.77544,0.8155,0.82593
+rfdetr,42,open,338,0.84911,0.85928,0.91119
+rfdetr,42,mousebite,546,0.71795,0.8394,0.82216
+rfdetr,42,hole_breakout,608,0.92434,0.93511,0.97185
+rfdetr,42,scratch,448,0.70089,0.82199,0.79984
+rfdetr,42,conductor_foreign,423,0.68558,0.80332,0.80003
+rfdetr,42,base_foreign,346,0.87283,0.90149,0.92788
