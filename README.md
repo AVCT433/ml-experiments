@@ -67,7 +67,7 @@
   dspcbsd_kaggle.py        노트북과 같은 코드
   analyze_dspcbsd.py       틀린 것을 까닭별로 다시 세고 그림 1, 3, 4를 그리는 코드
   logs/                    실행 4번의 결과, 사진별 예측 상자, 사진을 나눈 목록, 노트북이 그린 그림 7장
-  label-check/             네 실행이 모두 짚은 FP 55곳의 사진과 목록, 구멍을 잰 코드와 비교 그림
+  label-check/             네 실행이 모두 짚은 FP 55곳의 사진과 목록, 구멍을 잰 코드와 비교 그림, 빠진 라벨을 확인한 목록과 예시 그림
   figures/                 그림 3장
 tools/
   tide.py                     저장한 예측으로 TIDE와 confusion matrix를 재는 코드 (03, 04, 05에서 쓴다)
