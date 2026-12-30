@@ -28,7 +28,7 @@ MODEL_CONF = 0.35                                # hold 400장의 후보를 눈�
 N_REAL, N_NORMAL = 40, 40                        # 시트에 몰래 섞는 진짜 정답과 멀쩡한 곳. 보는 눈이 믿을 만한지 확인한다
 
 # 판정 기준 (돌리기 전에 정함)
-MIN_GAIN  = 0.03                                 # 옆 불량 recall 의 시드 평균이 3%p 이상 움직이고, 모든 시드가 같은 방향이고
+MIN_GAIN  = 0.03                                 # 나머지 불량 recall 의 시드 평균이 3%p 이상 움직이고, 모든 시드가 같은 방향이고
 MATCH     = 25                                   # 틀린 상자를 사진 100장당 25개로 맞춰도 같은 방향일 때만 '달라졌다'고 한다
 
 LIMIT_H = 11                                     # Kaggle은 12시간에 끊긴다. 그 전에 저장하고 스스로 멈춘다
@@ -42,7 +42,7 @@ RF = os.environ.get("DSP_RF", "RFDETRLarge")
 ZIP_URL, ZIP_MD5 = "https://ndownloader.figshare.com/files/44069552", "508334b65bdaea7336f4c1b5d5a80a81"      # 공식 배포처 figshare, CC BY 4.0
 MIRROR = "enisteper1/dataset-of-pcb-surface-defects-dspcbsd"                                                 # Kaggle에 올라온 같은 데이터 (CC BY 4.0)
 WTS_URL, WTS_MD5 = "https://repo.roboflow.com/rfdetr/rf-detr-large-2026.pth", "5cb72153541cbcb9aa6efa26222acc75"   # COCO로 미리 학습된 공식 가중치
-# 07의 결과 (같은 채점 코드로 다시 센 값). 앞에서부터 mAP50, 전체 recall, precision, 대표 recall, 옆 recall, 판단한 자리를 뺀 precision, FP를 맞춘 옆 recall 두 가지
+# 07의 결과 (같은 채점 코드로 다시 센 값). 앞에서부터 mAP50, 전체 recall, precision, 가운데 recall, 나머지 recall, 판단한 자리를 뺀 precision, FP를 맞춘 나머지 recall 두 가지
 OLD = {42: {'recall': 0.78348, 'precision': 0.86206, 'recall_main': 0.88396, 'recall_side': 0.68251, 'precision_judged': 0.88932, 'n_judged': 114.0, 'side_match': 0.72317, 'side_match_raw': 0.68202, 'map50': 0.87065}, 43: {'recall': 0.80132, 'precision': 0.85346, 'recall_main': 0.89322, 'recall_side': 0.70897, 'precision_judged': 0.8843, 'n_judged': 134.0, 'side_match': 0.7364, 'side_match_raw': 0.69574, 'map50': 0.87132}}
 OLD_CLS = {42: {'base_foreign': 0.6951, 'conductor_foreign': 0.5726, 'hole_breakout': 0.8886, 'mousebite': 0.5525, 'open': 0.7196, 'scratch': 0.619, 'short': 0.8594, 'spur': 0.6806, 'spurious_copper': 0.5567}, 43: {'base_foreign': 0.7317, 'conductor_foreign': 0.5769, 'hole_breakout': 0.9114, 'mousebite': 0.5992, 'open': 0.7103, 'scratch': 0.627, 'short': 0.875, 'spur': 0.7258, 'spurious_copper': 0.567}}
 
@@ -316,7 +316,7 @@ def predict(weights, items, batch=8):
                 if x2 > x1 and y2 > y1: rows.append((x["image"], int(c), round(float(p), 5), *(round(float(v), 2) for v in (x1, y1, x2, y2))))
     return rows
 
-# ── 6. 채점 (07과 같은 코드에 '대표'와 '옆' 나누기를 더했다) ─────────────────────────
+# ── 6. 채점 (07과 같은 코드에 '가운데 불량'과 '나머지 불량' 나누기를 더했다) ─────────────────────────
 def iou(a, b):
     """상자 하나 a와 상자 여러 개 b가 겹친 정도 (0~1)"""
     b = np.asarray(b, float).reshape(-1, 4); w = np.minimum(a[2], b[:, 2]) - np.maximum(a[0], b[:, 0]); h = np.minimum(a[3], b[:, 3]) - np.maximum(a[1], b[:, 1])
@@ -404,11 +404,11 @@ def grade(run, parts, rows, extra):
     return row
 
 def main_defect(x):
-    """대표 불량: 사진 한가운데에 가장 가까운 정답. 나머지가 옆 불량이다"""
+    """가운데 불량: 사진 한가운데에 가장 가까운 정답. 그 하나를 뺀 전부가 나머지 불량이다"""
     return int(np.argmin([np.hypot((b[1]+b[3]-x["W"]) / 2, (b[2]+b[4]-x["H"]) / 2) for b in x["boxes"]]))
 
 def measure(items, rows):
-    """불량마다 (대표인가, 맞게 찾은 상자의 확신도), 예측마다 (맞았나, 사진으로 보니 빠진 표시나 애매한 곳이었나)"""
+    """불량마다 (가운데 불량인가, 맞게 찾은 상자의 확신도), 예측마다 (맞았나, 사진으로 보니 빠진 표시나 애매한 곳이었나)"""
     j = pd.read_csv(JUDGED, dtype={"image": str}); j = {i: g[["x1", "y1", "x2", "y2"]].to_numpy(float) for i, g in j[(j.part == "val") & (j.verdict != "not_defect")].groupby("image")}
     by, D, P = group(rows, 0.01), [], []
     for x in items:
@@ -423,7 +423,7 @@ def measure(items, rows):
     return pd.DataFrame(D), pd.DataFrame(P, columns=["conf", "hit", "judged"])
 
 def score(D, P, thr, n):
-    """기준선에서의 recall 과 precision, 그리고 틀린 상자 수를 07과 비슷한 수준(100장당 MATCH개)으로 맞췄을 때의 옆 recall"""
+    """기준선에서의 recall 과 precision, 그리고 틀린 상자 수를 07과 비슷한 수준(100장당 MATCH개)으로 맞췄을 때의 나머지 recall"""
     side, ok, k = D[~D.main], D.conf >= thr, P[P.conf >= thr]; out = dict(recall=ok.mean(), precision=k.hit.mean(), recall_main=ok[D.main].mean(), recall_side=ok[~D.main].mean(),
         precision_judged=k.hit.sum() / max(1, len(k) - k.judged.sum()), n_judged=int(k.judged.sum()))
     for name, wrong in (("side_match", ~P.hit & ~P.judged), ("side_match_raw", ~P.hit)):                     # 앞: 빠진 표시나 애매한 곳으로 본 자리는 틀린 상자로 세지 않는다 / 뒤: 원래 정답 그대로
@@ -474,7 +474,7 @@ def worker(g):
             other = [x for x in parts["train"] if k in ("half_a", "half_b") and x["half"] != k[-1]]          # 반쪽 모델은 자기가 배우지 않은 반을 예측한다
             rows = dict(hold=predict(str(keep), parts["hold"]), **(dict(other=predict(str(keep), other)) if other else dict(val=predict(str(keep), parts["val"]))))
             r = grade(run, parts, rows, dict(epochs=EPOCHS, batch=batch, img=IMG, train_min=round(train_min, 1), total_min=round((time.time() - t) / 60, 1), **ver))
-            print(f"\n결과 | {run} | " + (f"hold mAP50 {r['hold_map50']*100:.1f}" if other else f"mAP50 {r['map50']*100:.1f} | 기준선 {r['threshold']:.2f}에서 옆 recall {r['recall_side']*100:.1f}, 대표 recall {r['recall_main']*100:.1f}, precision {r['precision']*100:.1f}") + f" | {r['total_min']:.0f}분", flush=True)
+            print(f"\n결과 | {run} | " + (f"hold mAP50 {r['hold_map50']*100:.1f}" if other else f"mAP50 {r['map50']*100:.1f} | 기준선 {r['threshold']:.2f}에서 나머지 recall {r['recall_side']*100:.1f}, 가운데 recall {r['recall_main']*100:.1f}, precision {r['precision']*100:.1f}") + f" | {r['total_min']:.0f}분", flush=True)
             shutil.rmtree(out, ignore_errors=True)
         except Exception as e:                                           # CUDA 오류 뒤에는 이 프로세스에서 GPU를 못 쓴다. 바로 끝내면 launch 가 새로 띄운다
             if is_oom(e): half.touch()
@@ -492,7 +492,7 @@ def make_candidates():
     if not new: raise SystemExit("오류: 후보가 하나도 없어요")
     rng = np.random.default_rng(0); spots = [dict(kind="candidate", image=i, cls=NAMES[c], conf=p, box=b) for i, c, p, *b in new]
     labels = [(x["image"], k) for x in parts["train"] for k, b in enumerate(x["boxes"]) if len(x["boxes"]) > 1 and k != main_defect(x) and NAMES[b[0]] not in POOL_SKIP]
-    for k in rng.permutation(len(labels))[:N_REAL]: i, m = labels[k]; c, *b = V[i]["boxes"][m]; spots.append(dict(kind="real", image=i, cls=NAMES[c], conf="", box=b, hide=m))   # 옆 불량 중에서 고르고, 정답이라는 표시는 감춘다
+    for k in rng.permutation(len(labels))[:N_REAL]: i, m = labels[k]; c, *b = V[i]["boxes"][m]; spots.append(dict(kind="real", image=i, cls=NAMES[c], conf="", box=b, hide=m))   # 나머지 불량 중에서 고르고, 정답이라는 표시는 감춘다
     tries = 0
     while sum(s["kind"] == "normal" for s in spots) < N_NORMAL and tries < 5000:                             # 멀쩡한 곳: 후보와 같은 크기의 상자를 정답과도, 확신도 0.05 이상인 예측과도 겹치지 않게
         tries += 1; like = new[rng.integers(len(new))]; x = parts["train"][rng.integers(len(parts["train"]))]; w, h = like[5] - like[3], like[6] - like[4]
@@ -552,10 +552,10 @@ def report():
     print(f"기록을 묶었어요: {name} ({(WORK / name).stat().st_size/2**20:.0f}MB)")
 
 ARMS = {"base": "원래 라벨 (07)", "model": "모델 혼자 채움", "claude": "Claude가 보고 채움"}
-COLS = (("mAP50", "map50"), ("옆 recall", "recall_side"), ("대표 recall", "recall_main"), ("전체 recall", "recall"), ("precision", "precision"), ("precision (빠짐, 애매 제외)", "precision_judged"), ("FP를 맞춘 옆 recall", "side_match"), ("FP를 맞춘 옆 recall (원래 정답 그대로)", "side_match_raw"))
+COLS = (("mAP50", "map50"), ("나머지 recall", "recall_side"), ("가운데 recall", "recall_main"), ("전체 recall", "recall"), ("precision", "precision"), ("precision (빠짐, 애매 제외)", "precision_judged"), ("FP를 맞춘 나머지 recall", "side_match"), ("FP를 맞춘 나머지 recall (원래 정답 그대로)", "side_match_raw"))
 
 def verdict(a, b):
-    """a: 옆 recall 의 차이, b: FP를 맞춘 옆 recall 의 차이. 시드마다 하나씩"""
+    """a: 나머지 recall 의 차이, b: FP를 맞춘 나머지 recall 의 차이. 시드마다 하나씩"""
     a, b = np.array(a), np.array(b)
     if a.mean() >= MIN_GAIN and (a > 0).all() and (b > 0).all(): return "더 찾는다"
     if a.mean() <= -MIN_GAIN and (a < 0).all() and (b < 0).all(): return "덜 찾는다"
@@ -580,10 +580,10 @@ def tables():
         diff = {c: [S[new, s][c] - S[old, s][c] for s in ss] for _, c in COLS}
         print(f"\n### 3. {ARMS[new]} - {ARMS[old]} (%p)\n"); line("지표", *[f"시드 {s}" for s in ss], "평균"); bar(2 + len(ss))
         for n, c in COLS: line(n, *[d(v) for v in diff[c]], f"**{d(np.mean(diff[c]))}**")
-        print(f"\n판정 (돌리기 전에 정한 기준): 옆 불량을 **{verdict(diff['recall_side'], diff['side_match'])}**" + ("" if len(ss) == 2 else " (시드 하나뿐이라 아직 임시)"))
+        print(f"\n판정 (돌리기 전에 정한 기준): 나머지 불량 | **{verdict(diff['recall_side'], diff['side_match'])}**" + ("" if len(ss) == 2 else " (시드 하나뿐이라 아직 임시)"))
     new = {}
     for r in R.index: q = pd.read_csv(LOG / f"defects_{r}.csv"); q["ok"] = q.conf >= R.loc[r, "threshold"]; new.setdefault(kind(r), []).append(q[~q.main].groupby("cls").ok.mean())
-    print("\n### 4. 종류별 옆 recall (끝난 시드의 평균, %)\n"); line("종류", *ARMS.values()); bar(4)
+    print("\n### 4. 종류별 나머지 recall (끝난 시드의 평균, %)\n"); line("종류", *ARMS.values()); bar(4)
     for n in NAMES: line(n, f(np.mean([OLD_CLS[s][n] for s in OLD_CLS])), *[f(np.mean([g.get(n, np.nan) for g in new.get(a, [{}])])) for a in ("model", "claude")])
 
 if __name__ == "__main__":
