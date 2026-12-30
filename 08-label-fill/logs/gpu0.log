@@ -1,0 +1,327 @@
+GPU: gpu Tesla T4 | torch 2.11.0+cu130 | rfdetr 1.14.0 | 사진 준비 일꾼 2
+
+===== model_s42 =====
+[2026-12-30 00:22:06] [INFO] rf-detr - File /tmp/dsp08/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-30 00:22:07] [INFO] rf-detr - File /tmp/dsp08/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-30 00:22:08] [WARNING] rf-detr - Checkpoint has 90 classes but model is configured for 9. The detection head will be re-initialized to 9 classes.
+[2026-12-30 00:22:09] [INFO] rf-detr - File /tmp/dsp08/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-30 00:22:09] [WARNING] rf-detr - Checkpoint has 90 classes but model is configured for 9. The detection head will be re-initialized to 9 classes.
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+/usr/local/lib/python3.13/dist-packages/lightning_fabric/loggers/csv_logs.py:268: Experiment logs directory /kaggle/working/ckpt2/model_s42/ exists and is not empty. Previous log files in this directory will be deleted when the new ones are saved!
+[2026-12-30 00:22:10] [INFO] rf-detr - Building Roboflow train dataset with square resize at resolution 704
+[2026-12-30 00:22:10] [INFO] rf-detr - Using multi-scale training with square resize and scales: [864]
+/usr/local/lib/python3.13/dist-packages/rfdetr/datasets/coco.py:1315: UserWarning: RF-DETR has changed the default training augmentation backend from Albumentations (cv2 INTER_LINEAR, no antialias) to torchvision (BILINEAR + antialias=True). Pixel values will differ slightly from previous versions; mAP may drift on existing benchmarks. To restore the previous behaviour, install rfdetr[augment] and pass aug_config=AUG_CONFIG from rfdetr.datasets.aug_configs.
+  transforms=make_coco_transforms_square_div_64(
+creating index...
+index created!
+[2026-12-30 00:22:10] [INFO] rf-detr - Building Roboflow val dataset with square resize at resolution 704
+[2026-12-30 00:22:10] [INFO] rf-detr - Using multi-scale training with square resize and scales: [864]
+creating index...
+index created!
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/callbacks/model_checkpoint.py:881: Checkpoint directory /kaggle/working/ckpt2/model_s42 exists and is not empty.
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+Loading `train_dataloader` to estimate number of stepping batches.
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/utilities/model_summary/model_summary.py:242: Precision 16-mixed is not supported by the model summary.  Estimated model size in MB will not be accurate. Using 32 bits instead.
+┏━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━┳━━━━━━━┓
+┃   ┃ Name        ┃ Type         ┃ Params ┃ Mode  ┃ FLOPs ┃
+┡━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━╇━━━━━━━┩
+│ 0 │ model       │ LWDETR       │ 33.6 M │ train │     0 │
+│ 1 │ criterion   │ SetCriterion │      0 │ train │     0 │
+│ 2 │ postprocess │ PostProcess  │      0 │ train │     0 │
+└───┴─────────────┴──────────────┴────────┴───────┴───────┘
+Trainable params: 33.6 M                                                        
+Non-trainable params: 0                                                         
+Total params: 33.6 M                                                            
+Total estimated model params size (MB): 134.567                                 
+Modules in train mode: 483                                                      
+Modules in eval mode: 0                                                         
+Total FLOPs: 0                                                                  
+Seed set to 42
+/usr/local/lib/python3.13/dist-packages/rfdetr/models/_assignment.py:83: RuntimeWarning: Triton linear-assignment support is unavailable for this CUDA input; using SciPy on CPU.
+  rows, cols = torch_linear_assignment.batch_linear_assignment_indices(stacked, validate="off")
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/core/module.py:1333: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+[2026-12-30 00:36:36] [INFO] rf-detr - Skipping validation-loss computation: compute_val_loss='auto' found no scheduler or callback monitoring 'val/loss', so no 'val/loss' metric is logged this run. Set compute_val_loss=True to log it every validation epoch (for example to read the curve from metrics.csv, TensorBoard, or Weights & Biases).
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m1[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.4322[0m │ [1;36m0.7586[0m │ [1;36m0.4435[0m │ [1;36m0.6412[0m │ [1;36m0.6806[0m │ [1;36m0.6623[0m │ [1;36m0.7278[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 00:36:47] [INFO] rf-detr - Best EMA metric improved to 0.4322 (epoch 0)
+
+[진행] model_s42: 1/10에폭 | 기준선용 사진 mAP50 75.9
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m2[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.4949[0m │ [1;36m0.8448[0m │ [1;36m0.5174[0m │ [1;36m0.6528[0m │ [1;36m0.7847[0m │ [1;36m0.8063[0m │ [1;36m0.7679[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 00:51:35] [INFO] rf-detr - Best EMA metric improved to 0.4949 (epoch 1)
+
+[시간] model_s42: 1에폭 14.7분 → 남은 8에폭 약 2.0시간
+
+[진행] model_s42: 2/10에폭 | 기준선용 사진 mAP50 84.5
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m3[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5169[0m │ [1;36m0.8709[0m │ [1;36m0.5458[0m │ [1;36m0.6618[0m │ [1;36m0.8072[0m │ [1;36m0.8015[0m │ [1;36m0.8147[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 01:06:14] [INFO] rf-detr - Best EMA metric improved to 0.5169 (epoch 2)
+
+[진행] model_s42: 3/10에폭 | 기준선용 사진 mAP50 87.1
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m4[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5260[0m │ [1;36m0.8799[0m │ [1;36m0.5664[0m │ [1;36m0.6673[0m │ [1;36m0.8227[0m │ [1;36m0.8633[0m │ [1;36m0.7887[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 01:20:42] [INFO] rf-detr - Best EMA metric improved to 0.5260 (epoch 3)
+
+[진행] model_s42: 4/10에폭 | 기준선용 사진 mAP50 88.0
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m5[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5315[0m │ [1;36m0.8787[0m │ [1;36m0.5775[0m │ [1;36m0.6664[0m │ [1;36m0.8159[0m │ [1;36m0.8242[0m │ [1;36m0.8109[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 01:35:27] [INFO] rf-detr - Best EMA metric improved to 0.5315 (epoch 4)
+
+[진행] model_s42: 5/10에폭 | 기준선용 사진 mAP50 87.9
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m6[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5308[0m │ [1;36m0.8829[0m │ [1;36m0.5679[0m │ [1;36m0.6684[0m │ [1;36m0.8278[0m │ [1;36m0.8159[0m │ [1;36m0.8418[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+
+[진행] model_s42: 6/10에폭 | 기준선용 사진 mAP50 88.3
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m7[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5325[0m │ [1;36m0.8805[0m │ [1;36m0.5648[0m │ [1;36m0.6728[0m │ [1;36m0.8292[0m │ [1;36m0.8627[0m │ [1;36m0.8027[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 02:04:52] [INFO] rf-detr - Best EMA metric improved to 0.5325 (epoch 6)
+
+[진행] model_s42: 7/10에폭 | 기준선용 사진 mAP50 88.0
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m8[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5368[0m │ [1;36m0.8834[0m │ [1;36m0.5738[0m │ [1;36m0.6695[0m │ [1;36m0.8269[0m │ [1;36m0.8643[0m │ [1;36m0.7970[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 02:19:31] [INFO] rf-detr - Best EMA metric improved to 0.5368 (epoch 7)
+
+[진행] model_s42: 8/10에폭 | 기준선용 사진 mAP50 88.3
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m9[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5374[0m │ [1;36m0.8868[0m │ [1;36m0.5729[0m │ [1;36m0.6695[0m │ [1;36m0.8294[0m │ [1;36m0.8621[0m │ [1;36m0.8022[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 02:34:12] [INFO] rf-detr - Best EMA metric improved to 0.5374 (epoch 8)
+
+[진행] model_s42: 9/10에폭 | 기준선용 사진 mAP50 88.7
+           Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m10[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5385[0m │ [1;36m0.8877[0m │ [1;36m0.5773[0m │ [1;36m0.6731[0m │ [1;36m0.8301[0m │ [1;36m0.8746[0m │ [1;36m0.7948[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 02:48:43] [INFO] rf-detr - Best EMA metric improved to 0.5385 (epoch 9)
+`Trainer.fit` stopped: `max_epochs=10` reached.
+[2026-12-30 02:48:46] [INFO] rf-detr - Best total checkpoint saved from EMA (regular=0.0000, ema=0.5385)
+[2026-12-30 02:48:47] [INFO] rf-detr - Loaded best weights from /kaggle/working/ckpt2/model_s42/checkpoint_best_total.pth into the model.
+
+[진행] model_s42: 학습 끝, 예측하고 채점하는 중
+[2026-12-30 02:48:48] [WARNING] rf-detr - Model is not optimized for inference. Latency may be higher than expected. Create predictor = native_model.inference(...) and use predictor.predict(...). For a checkpoint, first load native_model = RFDETR.from_checkpoint(...).
+[2026-12-30 02:49:12] [WARNING] rf-detr - Model is not optimized for inference. Latency may be higher than expected. Create predictor = native_model.inference(...) and use predictor.predict(...). For a checkpoint, first load native_model = RFDETR.from_checkpoint(...).
+
+결과 | model_s42 | mAP50 86.5 | 기준선 0.52에서 나머지 recall 67.3, 가운데 recall 86.2, precision 86.4 | 149분
+GPU: gpu Tesla T4 | torch 2.11.0+cu130 | rfdetr 1.14.0 | 사진 준비 일꾼 2
+
+===== claude_s43 =====
+[2026-12-30 02:53:08] [INFO] rf-detr - File /tmp/dsp08/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-30 02:53:09] [INFO] rf-detr - File /tmp/dsp08/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-30 02:53:09] [WARNING] rf-detr - Checkpoint has 90 classes but model is configured for 9. The detection head will be re-initialized to 9 classes.
+[2026-12-30 02:53:10] [INFO] rf-detr - File /tmp/dsp08/pretrained/rf-detr-large-2026.pth already exists with correct MD5 hash.
+[2026-12-30 02:53:11] [WARNING] rf-detr - Checkpoint has 90 classes but model is configured for 9. The detection head will be re-initialized to 9 classes.
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+/usr/local/lib/python3.13/dist-packages/lightning_fabric/loggers/csv_logs.py:268: Experiment logs directory /kaggle/working/ckpt2/claude_s43/ exists and is not empty. Previous log files in this directory will be deleted when the new ones are saved!
+[2026-12-30 02:53:11] [INFO] rf-detr - Building Roboflow train dataset with square resize at resolution 704
+[2026-12-30 02:53:11] [INFO] rf-detr - Using multi-scale training with square resize and scales: [864]
+/usr/local/lib/python3.13/dist-packages/rfdetr/datasets/coco.py:1315: UserWarning: RF-DETR has changed the default training augmentation backend from Albumentations (cv2 INTER_LINEAR, no antialias) to torchvision (BILINEAR + antialias=True). Pixel values will differ slightly from previous versions; mAP may drift on existing benchmarks. To restore the previous behaviour, install rfdetr[augment] and pass aug_config=AUG_CONFIG from rfdetr.datasets.aug_configs.
+  transforms=make_coco_transforms_square_div_64(
+creating index...
+index created!
+[2026-12-30 02:53:11] [INFO] rf-detr - Building Roboflow val dataset with square resize at resolution 704
+[2026-12-30 02:53:11] [INFO] rf-detr - Using multi-scale training with square resize and scales: [864]
+creating index...
+index created!
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/callbacks/model_checkpoint.py:881: Checkpoint directory /kaggle/working/ckpt2/claude_s43 exists and is not empty.
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+Loading `train_dataloader` to estimate number of stepping batches.
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/utilities/model_summary/model_summary.py:242: Precision 16-mixed is not supported by the model summary.  Estimated model size in MB will not be accurate. Using 32 bits instead.
+┏━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━┳━━━━━━━┓
+┃   ┃ Name        ┃ Type         ┃ Params ┃ Mode  ┃ FLOPs ┃
+┡━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━╇━━━━━━━┩
+│ 0 │ model       │ LWDETR       │ 33.6 M │ train │     0 │
+│ 1 │ criterion   │ SetCriterion │      0 │ train │     0 │
+│ 2 │ postprocess │ PostProcess  │      0 │ train │     0 │
+└───┴─────────────┴──────────────┴────────┴───────┴───────┘
+Trainable params: 33.6 M                                                        
+Non-trainable params: 0                                                         
+Total params: 33.6 M                                                            
+Total estimated model params size (MB): 134.567                                 
+Modules in train mode: 483                                                      
+Modules in eval mode: 0                                                         
+Total FLOPs: 0                                                                  
+Seed set to 43
+/usr/local/lib/python3.13/dist-packages/rfdetr/models/_assignment.py:83: RuntimeWarning: Triton linear-assignment support is unavailable for this CUDA input; using SciPy on CPU.
+  rows, cols = torch_linear_assignment.batch_linear_assignment_indices(stacked, validate="off")
+/usr/local/lib/python3.13/dist-packages/pytorch_lightning/core/module.py:1333: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+[2026-12-30 03:07:30] [INFO] rf-detr - Skipping validation-loss computation: compute_val_loss='auto' found no scheduler or callback monitoring 'val/loss', so no 'val/loss' metric is logged this run. Set compute_val_loss=True to log it every validation epoch (for example to read the curve from metrics.csv, TensorBoard, or Weights & Biases).
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m1[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.4362[0m │ [1;36m0.7622[0m │ [1;36m0.4487[0m │ [1;36m0.6498[0m │ [1;36m0.6797[0m │ [1;36m0.6301[0m │ [1;36m0.7597[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 03:07:41] [INFO] rf-detr - Best EMA metric improved to 0.4362 (epoch 0)
+
+[진행] claude_s43: 1/10에폭 | 기준선용 사진 mAP50 76.2
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m2[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5002[0m │ [1;36m0.8377[0m │ [1;36m0.5221[0m │ [1;36m0.6685[0m │ [1;36m0.7774[0m │ [1;36m0.7581[0m │ [1;36m0.8000[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 03:22:35] [INFO] rf-detr - Best EMA metric improved to 0.5002 (epoch 1)
+
+[시간] claude_s43: 1에폭 14.9분 → 남은 8에폭 약 2.0시간
+
+[진행] claude_s43: 2/10에폭 | 기준선용 사진 mAP50 83.8
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m3[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5109[0m │ [1;36m0.8585[0m │ [1;36m0.5428[0m │ [1;36m0.6618[0m │ [1;36m0.8003[0m │ [1;36m0.8405[0m │ [1;36m0.7675[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 03:37:17] [INFO] rf-detr - Best EMA metric improved to 0.5109 (epoch 2)
+
+[진행] claude_s43: 3/10에폭 | 기준선용 사진 mAP50 85.8
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m4[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5257[0m │ [1;36m0.8699[0m │ [1;36m0.5746[0m │ [1;36m0.6666[0m │ [1;36m0.8126[0m │ [1;36m0.8112[0m │ [1;36m0.8148[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 03:51:44] [INFO] rf-detr - Best EMA metric improved to 0.5257 (epoch 3)
+
+[진행] claude_s43: 4/10에폭 | 기준선용 사진 mAP50 87.0
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m5[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5284[0m │ [1;36m0.8674[0m │ [1;36m0.5767[0m │ [1;36m0.6611[0m │ [1;36m0.8248[0m │ [1;36m0.8301[0m │ [1;36m0.8217[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 04:06:26] [INFO] rf-detr - Best EMA metric improved to 0.5284 (epoch 4)
+
+[진행] claude_s43: 5/10에폭 | 기준선용 사진 mAP50 86.7
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m6[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5323[0m │ [1;36m0.8692[0m │ [1;36m0.5646[0m │ [1;36m0.6653[0m │ [1;36m0.8250[0m │ [1;36m0.8677[0m │ [1;36m0.7890[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+[2026-12-30 04:21:09] [INFO] rf-detr - Best EMA metric improved to 0.5323 (epoch 5)
+
+[진행] claude_s43: 6/10에폭 | 기준선용 사진 mAP50 86.9
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m7[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5313[0m │ [1;36m0.8735[0m │ [1;36m0.5618[0m │ [1;36m0.6578[0m │ [1;36m0.8241[0m │ [1;36m0.8674[0m │ [1;36m0.7876[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+
+[진행] claude_s43: 7/10에폭 | 기준선용 사진 mAP50 87.3
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m8[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5282[0m │ [1;36m0.8717[0m │ [1;36m0.5548[0m │ [1;36m0.6579[0m │ [1;36m0.8246[0m │ [1;36m0.8305[0m │ [1;36m0.8201[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+
+[진행] claude_s43: 8/10에폭 | 기준선용 사진 mAP50 87.2
+            Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m9[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5296[0m │ [1;36m0.8719[0m │ [1;36m0.5493[0m │ [1;36m0.6606[0m │ [1;36m0.8254[0m │ [1;36m0.8283[0m │ [1;36m0.8239[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+
+[진행] claude_s43: 9/10에폭 | 기준선용 사진 mAP50 87.2
+           Val [1m([0mema[1m)[0m [1m([0mEpoch [1;36m10[0m/[1;36m10[0m[1m)[0m — Overall Metrics            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃           mAP            ┃  mAR   ┃         F1 sweep         ┃
+┡━━━━━━━━┯━━━━━━━━┯━━━━━━━━╇━━━━━━━━╇━━━━━━━━┯━━━━━━━━┯━━━━━━━━┩
+│ [1;92m50:95[0m  │   [1;36m50[0m   │   [1;36m75[0m   │  @[1;36m500[0m  │   F1   │  Prec  │ Recall │
+├────────┼────────┼────────┼────────┼────────┼────────┼────────┤
+│ [1;36m0.5312[0m │ [1;36m0.8726[0m │ [1;36m0.5521[0m │ [1;36m0.6577[0m │ [1;36m0.8247[0m │ [1;36m0.8298[0m │ [1;36m0.8212[0m │
+└────────┴────────┴────────┴────────┴────────┴────────┴────────┘
+`Trainer.fit` stopped: `max_epochs=10` reached.
+[2026-12-30 05:20:08] [INFO] rf-detr - Best total checkpoint saved from EMA (regular=0.0000, ema=0.5323)
+[2026-12-30 05:20:09] [INFO] rf-detr - Loaded best weights from /kaggle/working/ckpt2/claude_s43/checkpoint_best_total.pth into the model.
+
+[진행] claude_s43: 학습 끝, 예측하고 채점하는 중
+[2026-12-30 05:20:10] [WARNING] rf-detr - Model is not optimized for inference. Latency may be higher than expected. Create predictor = native_model.inference(...) and use predictor.predict(...). For a checkpoint, first load native_model = RFDETR.from_checkpoint(...).
+[2026-12-30 05:20:34] [WARNING] rf-detr - Model is not optimized for inference. Latency may be higher than expected. Create predictor = native_model.inference(...) and use predictor.predict(...). For a checkpoint, first load native_model = RFDETR.from_checkpoint(...).
+
+결과 | claude_s43 | mAP50 86.8 | 기준선 0.44에서 나머지 recall 74.4, 가운데 recall 88.9, precision 82.5 | 150분
