@@ -8,24 +8,24 @@ test,cls,rule,n,ok,extra
 자기 폭만큼 옮김 (한꺼번에),base_foreign,one,346,1,0
 셋으로 나눔,base_foreign,one,346,0,0
 그대로,base_foreign,union,346,346,0
-3배로 키움,base_foreign,union,346,13,1
-3배로 키움 (한꺼번에),base_foreign,union,346,12,0
+3배로 키움,base_foreign,union,346,13,3
+3배로 키움 (한꺼번에),base_foreign,union,346,14,2
 3분의 1로 줄임,base_foreign,union,346,0,0
 3분의 1로 줄임 (한꺼번에),base_foreign,union,346,0,0
 자기 폭만큼 옮김,base_foreign,union,346,1,0
 자기 폭만큼 옮김 (한꺼번에),base_foreign,union,346,1,0
 셋으로 나눔,base_foreign,union,346,346,0
 그대로,base_foreign,enclose,346,346,0
-3배로 키움,base_foreign,enclose,346,15,3
-3배로 키움 (한꺼번에),base_foreign,enclose,346,14,2
+3배로 키움,base_foreign,enclose,346,15,5
+3배로 키움 (한꺼번에),base_foreign,enclose,346,19,7
 3분의 1로 줄임,base_foreign,enclose,346,0,0
 3분의 1로 줄임 (한꺼번에),base_foreign,enclose,346,0,0
 자기 폭만큼 옮김,base_foreign,enclose,346,1,0
 자기 폭만큼 옮김 (한꺼번에),base_foreign,enclose,346,1,0
 셋으로 나눔,base_foreign,enclose,346,346,0
 그대로,base_foreign,deteval_on_rest,346,346,0
-3배로 키움,base_foreign,deteval_on_rest,346,14,2
-3배로 키움 (한꺼번에),base_foreign,deteval_on_rest,346,14,2
+3배로 키움,base_foreign,deteval_on_rest,346,14,4
+3배로 키움 (한꺼번에),base_foreign,deteval_on_rest,346,18,6
 3분의 1로 줄임,base_foreign,deteval_on_rest,346,0,0
 3분의 1로 줄임 (한꺼번에),base_foreign,deteval_on_rest,346,0,0
 자기 폭만큼 옮김,base_foreign,deteval_on_rest,346,1,0
@@ -40,28 +40,28 @@ test,cls,rule,n,ok,extra
 자기 폭만큼 옮김 (한꺼번에),spur,one,929,7,0
 셋으로 나눔,spur,one,929,0,0
 그대로,spur,union,929,929,0
-3배로 키움,spur,union,929,2,0
-3배로 키움 (한꺼번에),spur,union,929,2,0
+3배로 키움,spur,union,929,2,1
+3배로 키움 (한꺼번에),spur,union,929,3,1
 3분의 1로 줄임,spur,union,929,0,0
-3분의 1로 줄임 (한꺼번에),spur,union,929,2,2
+3분의 1로 줄임 (한꺼번에),spur,union,929,1,1
 자기 폭만큼 옮김,spur,union,929,7,0
 자기 폭만큼 옮김 (한꺼번에),spur,union,929,7,0
 셋으로 나눔,spur,union,929,929,0
 그대로,spur,enclose,929,929,0
-3배로 키움,spur,enclose,929,4,2
-3배로 키움 (한꺼번에),spur,enclose,929,4,2
+3배로 키움,spur,enclose,929,4,3
+3배로 키움 (한꺼번에),spur,enclose,929,7,5
 3분의 1로 줄임,spur,enclose,929,0,0
-3분의 1로 줄임 (한꺼번에),spur,enclose,929,2,2
+3분의 1로 줄임 (한꺼번에),spur,enclose,929,1,1
 자기 폭만큼 옮김,spur,enclose,929,7,0
 자기 폭만큼 옮김 (한꺼번에),spur,enclose,929,7,0
 셋으로 나눔,spur,enclose,929,929,0
 그대로,spur,deteval_on_rest,929,929,0
-3배로 키움,spur,deteval_on_rest,929,3,1
-3배로 키움 (한꺼번에),spur,deteval_on_rest,929,2,0
+3배로 키움,spur,deteval_on_rest,929,3,2
+3배로 키움 (한꺼번에),spur,deteval_on_rest,929,3,1
 3분의 1로 줄임,spur,deteval_on_rest,929,0,0
-3분의 1로 줄임 (한꺼번에),spur,deteval_on_rest,929,2,2
+3분의 1로 줄임 (한꺼번에),spur,deteval_on_rest,929,1,1
 자기 폭만큼 옮김,spur,deteval_on_rest,929,7,0
-자기 폭만큼 옮김 (한꺼번에),spur,deteval_on_rest,929,9,2
+자기 폭만큼 옮김 (한꺼번에),spur,deteval_on_rest,929,8,1
 셋으로 나눔,spur,deteval_on_rest,929,929,0
 그대로,spurious_copper,one,285,285,0
 3배로 키움,spurious_copper,one,285,4,0
@@ -72,24 +72,24 @@ test,cls,rule,n,ok,extra
 자기 폭만큼 옮김 (한꺼번에),spurious_copper,one,285,2,0
 셋으로 나눔,spurious_copper,one,285,0,0
 그대로,spurious_copper,union,285,285,0
-3배로 키움,spurious_copper,union,285,4,0
-3배로 키움 (한꺼번에),spurious_copper,union,285,4,0
+3배로 키움,spurious_copper,union,285,4,1
+3배로 키움 (한꺼번에),spurious_copper,union,285,6,2
 3분의 1로 줄임,spurious_copper,union,285,0,0
 3분의 1로 줄임 (한꺼번에),spurious_copper,union,285,0,0
 자기 폭만큼 옮김,spurious_copper,union,285,2,0
 자기 폭만큼 옮김 (한꺼번에),spurious_copper,union,285,2,0
 셋으로 나눔,spurious_copper,union,285,285,0
 그대로,spurious_copper,enclose,285,285,0
-3배로 키움,spurious_copper,enclose,285,5,1
-3배로 키움 (한꺼번에),spurious_copper,enclose,285,5,1
+3배로 키움,spurious_copper,enclose,285,5,2
+3배로 키움 (한꺼번에),spurious_copper,enclose,285,8,4
 3분의 1로 줄임,spurious_copper,enclose,285,0,0
 3분의 1로 줄임 (한꺼번에),spurious_copper,enclose,285,0,0
 자기 폭만큼 옮김,spurious_copper,enclose,285,2,0
 자기 폭만큼 옮김 (한꺼번에),spurious_copper,enclose,285,2,0
 셋으로 나눔,spurious_copper,enclose,285,285,0
 그대로,spurious_copper,deteval_on_rest,285,285,0
-3배로 키움,spurious_copper,deteval_on_rest,285,4,0
-3배로 키움 (한꺼번에),spurious_copper,deteval_on_rest,285,4,0
+3배로 키움,spurious_copper,deteval_on_rest,285,4,1
+3배로 키움 (한꺼번에),spurious_copper,deteval_on_rest,285,6,2
 3분의 1로 줄임,spurious_copper,deteval_on_rest,285,0,0
 3분의 1로 줄임 (한꺼번에),spurious_copper,deteval_on_rest,285,0,0
 자기 폭만큼 옮김,spurious_copper,deteval_on_rest,285,2,0
@@ -98,11 +98,11 @@ test,cls,rule,n,ok,extra
 사진 전체,spurious_copper,one,32,0,0
 10픽셀 안의 둘을 묶음,spurious_copper,one,10,0,7
 사진 전체,spurious_copper,union,32,0,0
-10픽셀 안의 둘을 묶음,spurious_copper,union,10,3,7
+10픽셀 안의 둘을 묶음,spurious_copper,union,10,10,7
 사진 전체,spurious_copper,enclose,32,1,0
-10픽셀 안의 둘을 묶음,spurious_copper,enclose,10,3,7
+10픽셀 안의 둘을 묶음,spurious_copper,enclose,10,10,7
 사진 전체,spurious_copper,deteval_on_rest,32,1,0
-10픽셀 안의 둘을 묶음,spurious_copper,deteval_on_rest,10,3,7
+10픽셀 안의 둘을 묶음,spurious_copper,deteval_on_rest,10,10,7
 그대로,mousebite,one,546,546,0
 3배로 키움,mousebite,one,546,1,0
 3배로 키움 (한꺼번에),mousebite,one,546,1,0
@@ -121,7 +121,7 @@ test,cls,rule,n,ok,extra
 셋으로 나눔,mousebite,union,546,546,0
 그대로,mousebite,enclose,546,546,0
 3배로 키움,mousebite,enclose,546,2,1
-3배로 키움 (한꺼번에),mousebite,enclose,546,2,1
+3배로 키움 (한꺼번에),mousebite,enclose,546,3,2
 3분의 1로 줄임,mousebite,enclose,546,0,0
 3분의 1로 줄임 (한꺼번에),mousebite,enclose,546,0,0
 자기 폭만큼 옮김,mousebite,enclose,546,3,0
@@ -129,7 +129,7 @@ test,cls,rule,n,ok,extra
 셋으로 나눔,mousebite,enclose,546,546,0
 그대로,mousebite,deteval_on_rest,546,546,0
 3배로 키움,mousebite,deteval_on_rest,546,2,1
-3배로 키움 (한꺼번에),mousebite,deteval_on_rest,546,2,1
+3배로 키움 (한꺼번에),mousebite,deteval_on_rest,546,3,2
 3분의 1로 줄임,mousebite,deteval_on_rest,546,0,0
 3분의 1로 줄임 (한꺼번에),mousebite,deteval_on_rest,546,0,0
 자기 폭만큼 옮김,mousebite,deteval_on_rest,546,3,0
@@ -157,7 +157,7 @@ test,cls,rule,n,ok,extra
 50픽셀 넘게 먼 둘을 묶음,short,union,18,0,0
 그대로,short,enclose,169,169,0
 3배로 키움,short,enclose,169,3,3
-3배로 키움 (한꺼번에),short,enclose,169,3,3
+3배로 키움 (한꺼번에),short,enclose,169,7,7
 3분의 1로 줄임,short,enclose,169,0,0
 3분의 1로 줄임 (한꺼번에),short,enclose,169,0,0
 자기 폭만큼 옮김,short,enclose,169,0,0
@@ -167,7 +167,7 @@ test,cls,rule,n,ok,extra
 50픽셀 넘게 먼 둘을 묶음,short,enclose,18,18,0
 그대로,short,deteval_on_rest,169,169,0
 3배로 키움,short,deteval_on_rest,169,1,1
-3배로 키움 (한꺼번에),short,deteval_on_rest,169,1,1
+3배로 키움 (한꺼번에),short,deteval_on_rest,169,3,3
 3분의 1로 줄임,short,deteval_on_rest,169,0,0
 3분의 1로 줄임 (한꺼번에),short,deteval_on_rest,169,0,0
 자기 폭만큼 옮김,short,deteval_on_rest,169,0,0
@@ -179,13 +179,13 @@ test,cls,rule,n,ok,extra
 10~50픽셀의 둘을 묶음,spur,one,494,0,5
 50픽셀 넘게 먼 둘을 묶음,spur,one,1400,0,0
 사진 전체,spur,union,149,0,0
-10~50픽셀의 둘을 묶음,spur,union,494,56,5
+10~50픽셀의 둘을 묶음,spur,union,494,61,5
 50픽셀 넘게 먼 둘을 묶음,spur,union,1400,12,0
 사진 전체,spur,enclose,149,27,0
-10~50픽셀의 둘을 묶음,spur,enclose,494,489,5
+10~50픽셀의 둘을 묶음,spur,enclose,494,494,5
 50픽셀 넘게 먼 둘을 묶음,spur,enclose,1400,1400,0
 사진 전체,spur,deteval_on_rest,149,0,0
-10~50픽셀의 둘을 묶음,spur,deteval_on_rest,494,116,5
+10~50픽셀의 둘을 묶음,spur,deteval_on_rest,494,121,5
 50픽셀 넘게 먼 둘을 묶음,spur,deteval_on_rest,1400,22,0
 그대로,conductor_foreign,one,423,423,0
 3배로 키움,conductor_foreign,one,423,22,0
@@ -199,42 +199,42 @@ test,cls,rule,n,ok,extra
 10~50픽셀의 둘을 묶음,conductor_foreign,one,92,0,13
 50픽셀 넘게 먼 둘을 묶음,conductor_foreign,one,154,0,4
 그대로,conductor_foreign,union,423,423,0
-3배로 키움,conductor_foreign,union,423,23,1
-3배로 키움 (한꺼번에),conductor_foreign,union,423,22,0
+3배로 키움,conductor_foreign,union,423,23,3
+3배로 키움 (한꺼번에),conductor_foreign,union,423,25,3
 3분의 1로 줄임,conductor_foreign,union,423,0,0
 3분의 1로 줄임 (한꺼번에),conductor_foreign,union,423,0,0
 자기 폭만큼 옮김,conductor_foreign,union,423,0,0
 자기 폭만큼 옮김 (한꺼번에),conductor_foreign,union,423,0,0
-사진 전체,conductor_foreign,union,57,1,0
+사진 전체,conductor_foreign,union,57,2,0
 셋으로 나눔,conductor_foreign,union,423,423,0
-10~50픽셀의 둘을 묶음,conductor_foreign,union,92,24,13
-50픽셀 넘게 먼 둘을 묶음,conductor_foreign,union,154,6,4
+10~50픽셀의 둘을 묶음,conductor_foreign,union,92,37,13
+50픽셀 넘게 먼 둘을 묶음,conductor_foreign,union,154,10,4
 그대로,conductor_foreign,enclose,423,423,0
-3배로 키움,conductor_foreign,enclose,423,27,5
-3배로 키움 (한꺼번에),conductor_foreign,enclose,423,27,5
+3배로 키움,conductor_foreign,enclose,423,27,7
+3배로 키움 (한꺼번에),conductor_foreign,enclose,423,37,15
 3분의 1로 줄임,conductor_foreign,enclose,423,0,0
 3분의 1로 줄임 (한꺼번에),conductor_foreign,enclose,423,0,0
 자기 폭만큼 옮김,conductor_foreign,enclose,423,0,0
 자기 폭만큼 옮김 (한꺼번에),conductor_foreign,enclose,423,0,0
-사진 전체,conductor_foreign,enclose,57,9,0
+사진 전체,conductor_foreign,enclose,57,10,0
 셋으로 나눔,conductor_foreign,enclose,423,423,0
-10~50픽셀의 둘을 묶음,conductor_foreign,enclose,92,79,13
-50픽셀 넘게 먼 둘을 묶음,conductor_foreign,enclose,154,150,4
+10~50픽셀의 둘을 묶음,conductor_foreign,enclose,92,92,13
+50픽셀 넘게 먼 둘을 묶음,conductor_foreign,enclose,154,154,4
 그대로,conductor_foreign,deteval_on_rest,423,423,0
-3배로 키움,conductor_foreign,deteval_on_rest,423,28,6
-3배로 키움 (한꺼번에),conductor_foreign,deteval_on_rest,423,28,6
+3배로 키움,conductor_foreign,deteval_on_rest,423,28,8
+3배로 키움 (한꺼번에),conductor_foreign,deteval_on_rest,423,39,17
 3분의 1로 줄임,conductor_foreign,deteval_on_rest,423,0,0
 3분의 1로 줄임 (한꺼번에),conductor_foreign,deteval_on_rest,423,0,0
 자기 폭만큼 옮김,conductor_foreign,deteval_on_rest,423,0,0
 자기 폭만큼 옮김 (한꺼번에),conductor_foreign,deteval_on_rest,423,0,0
-사진 전체,conductor_foreign,deteval_on_rest,57,2,0
+사진 전체,conductor_foreign,deteval_on_rest,57,3,0
 셋으로 나눔,conductor_foreign,deteval_on_rest,423,423,0
-10~50픽셀의 둘을 묶음,conductor_foreign,deteval_on_rest,92,33,13
-50픽셀 넘게 먼 둘을 묶음,conductor_foreign,deteval_on_rest,154,22,4
+10~50픽셀의 둘을 묶음,conductor_foreign,deteval_on_rest,92,46,13
+50픽셀 넘게 먼 둘을 묶음,conductor_foreign,deteval_on_rest,154,26,4
 10픽셀 안의 둘을 묶음,conductor_foreign,one,23,0,13
-10픽셀 안의 둘을 묶음,conductor_foreign,union,23,8,13
-10픽셀 안의 둘을 묶음,conductor_foreign,enclose,23,10,13
-10픽셀 안의 둘을 묶음,conductor_foreign,deteval_on_rest,23,10,13
+10픽셀 안의 둘을 묶음,conductor_foreign,union,23,21,13
+10픽셀 안의 둘을 묶음,conductor_foreign,enclose,23,23,13
+10픽셀 안의 둘을 묶음,conductor_foreign,deteval_on_rest,23,23,13
 그대로,scratch,one,448,448,0
 3배로 키움,scratch,one,448,137,0
 3배로 키움 (한꺼번에),scratch,one,448,137,0
@@ -248,41 +248,41 @@ test,cls,rule,n,ok,extra
 50픽셀 넘게 먼 둘을 묶음,scratch,one,143,0,8
 10픽셀 안의 둘을 묶음,scratch,one,10,0,5
 그대로,scratch,union,448,448,0
-3배로 키움,scratch,union,448,139,2
-3배로 키움 (한꺼번에),scratch,union,448,139,2
+3배로 키움,scratch,union,448,139,7
+3배로 키움 (한꺼번에),scratch,union,448,145,8
 3분의 1로 줄임,scratch,union,448,0,0
 3분의 1로 줄임 (한꺼번에),scratch,union,448,0,0
 자기 폭만큼 옮김,scratch,union,448,2,0
 자기 폭만큼 옮김 (한꺼번에),scratch,union,448,2,0
-사진 전체,scratch,union,111,7,0
+사진 전체,scratch,union,111,12,0
 셋으로 나눔,scratch,union,448,448,0
-10~50픽셀의 둘을 묶음,scratch,union,101,31,27
-50픽셀 넘게 먼 둘을 묶음,scratch,union,143,23,8
-10픽셀 안의 둘을 묶음,scratch,union,10,4,5
+10~50픽셀의 둘을 묶음,scratch,union,101,58,27
+50픽셀 넘게 먼 둘을 묶음,scratch,union,143,31,8
+10픽셀 안의 둘을 묶음,scratch,union,10,9,5
 그대로,scratch,enclose,448,448,0
-3배로 키움,scratch,enclose,448,144,7
-3배로 키움 (한꺼번에),scratch,enclose,448,142,5
+3배로 키움,scratch,enclose,448,144,12
+3배로 키움 (한꺼번에),scratch,enclose,448,151,14
 3분의 1로 줄임,scratch,enclose,448,0,0
 3분의 1로 줄임 (한꺼번에),scratch,enclose,448,0,0
 자기 폭만큼 옮김,scratch,enclose,448,2,0
 자기 폭만큼 옮김 (한꺼번에),scratch,enclose,448,2,0
-사진 전체,scratch,enclose,111,55,0
+사진 전체,scratch,enclose,111,60,0
 셋으로 나눔,scratch,enclose,448,448,0
-10~50픽셀의 둘을 묶음,scratch,enclose,101,74,27
-50픽셀 넘게 먼 둘을 묶음,scratch,enclose,143,135,8
-10픽셀 안의 둘을 묶음,scratch,enclose,10,5,5
+10~50픽셀의 둘을 묶음,scratch,enclose,101,101,27
+50픽셀 넘게 먼 둘을 묶음,scratch,enclose,143,143,8
+10픽셀 안의 둘을 묶음,scratch,enclose,10,10,5
 그대로,scratch,deteval_on_rest,448,448,0
-3배로 키움,scratch,deteval_on_rest,448,142,5
-3배로 키움 (한꺼번에),scratch,deteval_on_rest,448,141,4
+3배로 키움,scratch,deteval_on_rest,448,142,7
+3배로 키움 (한꺼번에),scratch,deteval_on_rest,448,147,10
 3분의 1로 줄임,scratch,deteval_on_rest,448,0,0
 3분의 1로 줄임 (한꺼번에),scratch,deteval_on_rest,448,0,0
 자기 폭만큼 옮김,scratch,deteval_on_rest,448,2,0
 자기 폭만큼 옮김 (한꺼번에),scratch,deteval_on_rest,448,2,0
-사진 전체,scratch,deteval_on_rest,111,16,0
+사진 전체,scratch,deteval_on_rest,111,21,0
 셋으로 나눔,scratch,deteval_on_rest,448,448,0
-10~50픽셀의 둘을 묶음,scratch,deteval_on_rest,101,51,27
-50픽셀 넘게 먼 둘을 묶음,scratch,deteval_on_rest,143,40,8
-10픽셀 안의 둘을 묶음,scratch,deteval_on_rest,10,5,5
+10~50픽셀의 둘을 묶음,scratch,deteval_on_rest,101,78,27
+50픽셀 넘게 먼 둘을 묶음,scratch,deteval_on_rest,143,48,8
+10픽셀 안의 둘을 묶음,scratch,deteval_on_rest,10,10,5
 그대로,open,one,338,338,0
 3배로 키움,open,one,338,0,0
 3배로 키움 (한꺼번에),open,one,338,0,0
@@ -293,7 +293,7 @@ test,cls,rule,n,ok,extra
 셋으로 나눔,open,one,338,0,0
 그대로,open,union,338,338,0
 3배로 키움,open,union,338,1,1
-3배로 키움 (한꺼번에),open,union,338,1,1
+3배로 키움 (한꺼번에),open,union,338,2,2
 3분의 1로 줄임,open,union,338,0,0
 3분의 1로 줄임 (한꺼번에),open,union,338,0,0
 자기 폭만큼 옮김,open,union,338,0,0
@@ -301,7 +301,7 @@ test,cls,rule,n,ok,extra
 셋으로 나눔,open,union,338,338,0
 그대로,open,enclose,338,338,0
 3배로 키움,open,enclose,338,5,5
-3배로 키움 (한꺼번에),open,enclose,338,4,4
+3배로 키움 (한꺼번에),open,enclose,338,9,9
 3분의 1로 줄임,open,enclose,338,0,0
 3분의 1로 줄임 (한꺼번에),open,enclose,338,0,0
 자기 폭만큼 옮김,open,enclose,338,0,0
@@ -309,7 +309,7 @@ test,cls,rule,n,ok,extra
 셋으로 나눔,open,enclose,338,338,0
 그대로,open,deteval_on_rest,338,338,0
 3배로 키움,open,deteval_on_rest,338,2,2
-3배로 키움 (한꺼번에),open,deteval_on_rest,338,2,2
+3배로 키움 (한꺼번에),open,deteval_on_rest,338,5,5
 3분의 1로 줄임,open,deteval_on_rest,338,0,0
 3분의 1로 줄임 (한꺼번에),open,deteval_on_rest,338,0,0
 자기 폭만큼 옮김,open,deteval_on_rest,338,0,0
@@ -363,13 +363,13 @@ test,cls,rule,n,ok,extra
 10~50픽셀의 둘을 묶음,base_foreign,one,27,0,5
 50픽셀 넘게 먼 둘을 묶음,base_foreign,one,20,0,0
 사진 전체,base_foreign,union,31,1,0
-10~50픽셀의 둘을 묶음,base_foreign,union,27,5,5
+10~50픽셀의 둘을 묶음,base_foreign,union,27,10,5
 50픽셀 넘게 먼 둘을 묶음,base_foreign,union,20,1,0
 사진 전체,base_foreign,enclose,31,4,0
-10~50픽셀의 둘을 묶음,base_foreign,enclose,27,22,5
+10~50픽셀의 둘을 묶음,base_foreign,enclose,27,27,5
 50픽셀 넘게 먼 둘을 묶음,base_foreign,enclose,20,20,0
 사진 전체,base_foreign,deteval_on_rest,31,2,0
-10~50픽셀의 둘을 묶음,base_foreign,deteval_on_rest,27,12,5
+10~50픽셀의 둘을 묶음,base_foreign,deteval_on_rest,27,17,5
 50픽셀 넘게 먼 둘을 묶음,base_foreign,deteval_on_rest,20,4,0
 사진 전체,open,one,46,0,0
 10~50픽셀의 둘을 묶음,open,one,28,0,0
@@ -380,54 +380,54 @@ test,cls,rule,n,ok,extra
 사진 전체,open,deteval_on_rest,46,0,0
 10~50픽셀의 둘을 묶음,open,deteval_on_rest,28,19,0
 10픽셀 안의 둘을 묶음,open,one,26,0,6
-10픽셀 안의 둘을 묶음,open,union,26,13,6
-10픽셀 안의 둘을 묶음,open,enclose,26,20,6
-10픽셀 안의 둘을 묶음,open,deteval_on_rest,26,20,6
+10픽셀 안의 둘을 묶음,open,union,26,19,6
+10픽셀 안의 둘을 묶음,open,enclose,26,26,6
+10픽셀 안의 둘을 묶음,open,deteval_on_rest,26,26,6
 10~50픽셀의 둘을 묶음,spurious_copper,one,18,0,1
 50픽셀 넘게 먼 둘을 묶음,spurious_copper,one,20,0,0
-10~50픽셀의 둘을 묶음,spurious_copper,union,18,8,1
+10~50픽셀의 둘을 묶음,spurious_copper,union,18,9,1
 50픽셀 넘게 먼 둘을 묶음,spurious_copper,union,20,0,0
-10~50픽셀의 둘을 묶음,spurious_copper,enclose,18,17,1
+10~50픽셀의 둘을 묶음,spurious_copper,enclose,18,18,1
 50픽셀 넘게 먼 둘을 묶음,spurious_copper,enclose,20,20,0
-10~50픽셀의 둘을 묶음,spurious_copper,deteval_on_rest,18,12,1
+10~50픽셀의 둘을 묶음,spurious_copper,deteval_on_rest,18,13,1
 50픽셀 넘게 먼 둘을 묶음,spurious_copper,deteval_on_rest,20,1,0
 50픽셀 넘게 먼 둘을 묶음,open,one,36,0,0
 50픽셀 넘게 먼 둘을 묶음,open,union,36,1,0
 50픽셀 넘게 먼 둘을 묶음,open,enclose,36,36,0
 50픽셀 넘게 먼 둘을 묶음,open,deteval_on_rest,36,2,0
 10픽셀 안의 둘을 묶음,spur,one,104,0,23
-10픽셀 안의 둘을 묶음,spur,union,104,57,23
-10픽셀 안의 둘을 묶음,spur,enclose,104,81,23
-10픽셀 안의 둘을 묶음,spur,deteval_on_rest,104,72,23
+10픽셀 안의 둘을 묶음,spur,union,104,80,23
+10픽셀 안의 둘을 묶음,spur,enclose,104,104,23
+10픽셀 안의 둘을 묶음,spur,deteval_on_rest,104,95,23
 사진 전체,mousebite,one,78,0,0
 50픽셀 넘게 먼 둘을 묶음,mousebite,one,226,0,0
 10픽셀 안의 둘을 묶음,mousebite,one,50,0,24
 사진 전체,mousebite,union,78,0,0
 50픽셀 넘게 먼 둘을 묶음,mousebite,union,226,0,0
-10픽셀 안의 둘을 묶음,mousebite,union,50,23,24
+10픽셀 안의 둘을 묶음,mousebite,union,50,47,24
 사진 전체,mousebite,enclose,78,3,0
 50픽셀 넘게 먼 둘을 묶음,mousebite,enclose,226,226,0
-10픽셀 안의 둘을 묶음,mousebite,enclose,50,26,24
+10픽셀 안의 둘을 묶음,mousebite,enclose,50,50,24
 사진 전체,mousebite,deteval_on_rest,78,0,0
 50픽셀 넘게 먼 둘을 묶음,mousebite,deteval_on_rest,226,1,0
-10픽셀 안의 둘을 묶음,mousebite,deteval_on_rest,50,24,24
+10픽셀 안의 둘을 묶음,mousebite,deteval_on_rest,50,48,24
 10~50픽셀의 둘을 묶음,mousebite,one,97,0,1
-10~50픽셀의 둘을 묶음,mousebite,union,97,20,1
-10~50픽셀의 둘을 묶음,mousebite,enclose,97,96,1
-10~50픽셀의 둘을 묶음,mousebite,deteval_on_rest,97,36,1
+10~50픽셀의 둘을 묶음,mousebite,union,97,21,1
+10~50픽셀의 둘을 묶음,mousebite,enclose,97,97,1
+10~50픽셀의 둘을 묶음,mousebite,deteval_on_rest,97,37,1
 10픽셀 안의 둘을 묶음,short,one,15,0,4
-10픽셀 안의 둘을 묶음,short,union,15,7,4
-10픽셀 안의 둘을 묶음,short,enclose,15,11,4
-10픽셀 안의 둘을 묶음,short,deteval_on_rest,15,9,4
+10픽셀 안의 둘을 묶음,short,union,15,11,4
+10픽셀 안의 둘을 묶음,short,enclose,15,15,4
+10픽셀 안의 둘을 묶음,short,deteval_on_rest,15,13,4
 10~50픽셀의 둘을 묶음,short,one,23,0,0
 10~50픽셀의 둘을 묶음,short,union,23,8,0
 10~50픽셀의 둘을 묶음,short,enclose,23,23,0
 10~50픽셀의 둘을 묶음,short,deteval_on_rest,23,11,0
 10픽셀 안의 둘을 묶음,base_foreign,one,5,0,3
-10픽셀 안의 둘을 묶음,base_foreign,union,5,2,3
-10픽셀 안의 둘을 묶음,base_foreign,enclose,5,2,3
-10픽셀 안의 둘을 묶음,base_foreign,deteval_on_rest,5,2,3
+10픽셀 안의 둘을 묶음,base_foreign,union,5,5,3
+10픽셀 안의 둘을 묶음,base_foreign,enclose,5,5,3
+10픽셀 안의 둘을 묶음,base_foreign,deteval_on_rest,5,5,3
 10픽셀 안의 둘을 묶음,hole_breakout,one,9,0,2
-10픽셀 안의 둘을 묶음,hole_breakout,union,9,4,2
-10픽셀 안의 둘을 묶음,hole_breakout,enclose,9,7,2
-10픽셀 안의 둘을 묶음,hole_breakout,deteval_on_rest,9,7,2
+10픽셀 안의 둘을 묶음,hole_breakout,union,9,6,2
+10픽셀 안의 둘을 묶음,hole_breakout,enclose,9,9,2
+10픽셀 안의 둘을 묶음,hole_breakout,deteval_on_rest,9,9,2

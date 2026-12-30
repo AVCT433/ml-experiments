@@ -2,10 +2,13 @@
 
 score(정답, 예측, 기준선)은 한 종류씩, 사진 한 장씩 본다.
   1단계  원래대로 하나씩 짝짓기: 확신도 높은 상자부터, IoU 0.5 이상인 라벨 중 IoU가 가장 큰 것과
-  2단계  묶음: 남은 상자 하나가 남은 라벨 둘 이상을 덮고, 상자와 라벨 영역 합의 IoU가 0.5 이상
-  3단계  나눔: 남은 라벨 하나를 남은 상자 둘 이상이 덮고, 라벨과 상자 영역 합의 IoU가 0.5 이상
-덮는다 = 넓이의 절반 넘게 안에 들어온다. 짝이 된 라벨과 상자는 다시 쓰지 않는다.
-rule: "one"(1단계만) / "union"(영역 합, 이 보고서의 규칙) / "enclose"(둘러싸는 큰 네모) / "deteval_on_rest"(2, 3단계를 DetEval 조건으로)
+  2단계  묶음: 상자마다 (짝이 있는 상자도) 자기 짝 라벨과, 덮었지만 아직 못 찾은 라벨을 모은다.
+         라벨이 둘 이상이고 상자와 라벨 영역 합의 IoU가 0.5 이상이면 모두 찾은 것
+  3단계  나눔: 남은 라벨마다, 넓이의 절반 넘게 그 안에 들어온 남은 상자를 모은다.
+         상자가 둘 이상이고 라벨과 상자 영역 합의 IoU가 0.5 이상이면 라벨은 찾은 것, 상자들은 합쳐서 정답 하나 (첫 상자 3, 나머지 -1: 세지 않음)
+덮는다 = 라벨 넓이의 절반 넘게 상자 안에 들어온다. 다른 상자가 이미 찾은 라벨은 넣지 않는다.
+rule: "one"(1단계만) / "union"(영역 합, 이 보고서의 규칙) / "enclose"(둘러싸는 큰 네모) / "deteval_on_rest"(2단계를 DetEval 조건으로)
+12월 30일 밤 9시 19분에 적은 처음 규칙은 first=True다 (짝이 있는 상자는 2단계에서 빼고, 3단계의 상자를 모두 따로 정답으로 센다).
 """
 import numpy as np
 
@@ -29,7 +32,7 @@ def group_iou(one, many, rule="union"):
     c = np.c_[np.maximum(many[:, :2], one[:2]), np.minimum(many[:, 2:], one[2:])]; c = c[area(c) > 0]
     i = union_area(c) if len(c) else 0.; return i / (area(one) + union_area(many) - i)
 
-def score_one(gt, pred, rule="union", t=.5, cover=.5, center=False, grow=False):
+def score_one(gt, pred, rule="union", t=.5, cover=.5, center=False, first=False):
     """한 사진, 한 종류. pred는 확신도 높은 순. 돌려주는 것: 라벨마다 0 놓침, 1 하나씩, 2 묶음, 3 나눔 / 상자마다 같은 표시 / 묶음 목록"""
     G, P, ev, mate = np.zeros(len(gt), int), np.zeros(len(pred), int), [], {}
     for q, p in enumerate(pred):
@@ -43,12 +46,10 @@ def score_one(gt, pred, rule="union", t=.5, cover=.5, center=False, grow=False):
         return inter(box, B) > cover * area(B)
     for q in range(len(pred)):
         c = np.where((G == 0) & inside(pred[q], gt))[0] if len(gt) else []
-        if P[q] == 1:    # grow: 1단계에서 라벨 하나와 짝이 된 상자도, 함께 덮은 라벨까지 더한 영역 합과 IoU가 0.5 이상이면 그 라벨도 찾은 것으로 (정한 규칙에는 없는 확장)
-            if grow and len(c): u = group_iou(pred[q], gt[np.r_[mate[q], c]], rule); ok = u >= t; ev.append(("grow", q, c, u, ok)); G[c] = 2 if ok else 0
-            continue
-        if len(c) < 2: continue
-        u = group_iou(pred[q], gt[c], rule); ok = inter(pred[q], gt[c]).sum() >= .4 * area(pred[q]) if rule == "deteval_on_rest" else u >= t; ev.append(("merge", q, c, u, ok))
-        if ok: G[c] = 2; P[q] = 2
+        own = [mate[q]] if P[q] == 1 else []
+        if (own and (first or not len(c))) or len(own) + len(c) < 2: continue
+        c = np.r_[own, c].astype(int); u = group_iou(pred[q], gt[c], rule); ok = inter(pred[q], gt[c]).sum() >= .4 * area(pred[q]) if rule == "deteval_on_rest" else u >= t; ev.append(("grow" if own else "merge", q, c, u, ok))
+        if ok: G[c[len(own):]] = 2; P[q] = 1 if own else 2    # 짝이던 라벨과 상자는 1 그대로
     left = []
     for k in np.where(G == 0)[0]:
         c = np.where((P == 0) & (inter(gt[k], pred) >= .4 * area(pred) if rule == "deteval_on_rest" else inside(gt[k], pred)))[0] if len(pred) else []
@@ -57,7 +58,7 @@ def score_one(gt, pred, rule="union", t=.5, cover=.5, center=False, grow=False):
         c = np.where((P == 0) & (inter(gt[k], pred) >= .4 * area(pred) if rule == "deteval_on_rest" else inside(gt[k], pred)))[0]
         if len(c) < 2: continue
         u = group_iou(gt[k], pred[c], rule); ok = inter(gt[k], pred[c]).sum() >= .8 * area(gt[k]) if rule == "deteval_on_rest" else u >= t; ev.append(("split", k, c, u, ok))
-        if ok: G[k] = 3; P[c] = 3
+        if ok: G[k] = 3; P[c] = 3 if first else -1; P[c[0]] = 3
     return G, P, ev
 
 def deteval(gt, pred, tr=.8, tp=.4, pen=.8):
@@ -91,7 +92,12 @@ if __name__ == "__main__":    # 손으로 답을 아는 경우로 확인
     assert score_one(f(a, b), f([0, 0, 22, 10]))[:2][0].tolist() == [2, 2]                      # 붙은 둘을 묶음
     assert score_one(f(a, [90, 0, 100, 10]), f([0, 0, 100, 10]))[0].tolist() == [0, 0]            # 먼 둘을 묶음: 인정 안 함
     assert score_one(f(a, [90, 0, 100, 10]), f([0, 0, 100, 10]), "enclose")[0].tolist() == [2, 2]
-    assert score_one(f([0, 0, 30, 10]), f([0, 0, 10, 10], [10, 0, 20, 10], [20, 0, 30, 10]))[1].tolist() == [3, 3, 3]    # 셋으로 나눔
+    assert score_one(f([0, 0, 30, 10]), f([0, 0, 10, 10], [10, 0, 20, 10], [20, 0, 30, 10]), first=True)[1].tolist() == [3, 3, 3]
+    assert score_one(f([0, 0, 30, 10]), f([0, 0, 10, 10], [10, 0, 20, 10], [20, 0, 30, 10]))[1].tolist() == [3, -1, -1]    # 셋으로 나눔: 합쳐서 정답 하나
+    assert score_one(f([0, 0, 30, 10]), f([0, 0, 30, 10], [0, 0, 10, 10], [10, 0, 20, 10]))[1].tolist() == [1, 0, 0]    # 이미 찾은 라벨에 남은 상자는 FP
     assert score_one(f(a, b), f([0, 0, 22, 10], [0, 0, 22, 10]))[1].tolist() == [2, 0]            # 같은 묶음을 또 짚으면 FP
     assert score_one(f(a, b), f(a, [0, 0, 22, 10]))[0].tolist() == [1, 0]                        # 먼저 하나를 맞힌 뒤의 큰 상자
+    assert score_one(f([0, 0, 20, 10], [20, 0, 26, 10]), f([0, 0, 26, 10]))[0].tolist() == [1, 2]    # 큰 라벨과 짝이 된 상자에 든 작은 라벨
+    assert score_one(f([0, 0, 20, 10], [20, 0, 26, 10]), f([0, 0, 26, 10]), first=True)[0].tolist() == [1, 0]
+    assert score_one(f([0, 0, 20, 10], [20, 0, 26, 10]), f([0, 0, 26, 10], [20, 0, 26, 10]))[0].tolist() == [1, 1]    # 자기 상자가 있는 라벨은 그 상자의 것
     print("ok")

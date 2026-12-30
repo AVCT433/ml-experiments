@@ -22,10 +22,10 @@ def main():
         for r in RULES:
             add("그대로", c, r, n, int((score_one(B, B, r)[0] > 0).sum())); 
             for name, f in (("3배로 키움", lambda b: scale(b, 3)), ("3분의 1로 줄임", lambda b: scale(b, 1 / 3)), ("자기 폭만큼 옮김", shift)):
-                bad = np.array([f(b) for b in B]); one = [score_one(B, b[None], "one")[1][0] > 0 for b in bad]; new = [score_one(B, b[None], r)[1][0] > 0 for b in bad]
-                add(name, c, r, n, sum(new), sum(x and not y for x, y in zip(new, one)))
-                add(name + " (한꺼번에)", c, r, n, int((score_one(B, bad, r)[1] > 0).sum()), int((score_one(B, bad, r)[1] > 0).sum() - (score_one(B, bad, "one")[1] > 0).sum()))
-            if n > 1: add("사진 전체", c, r, 1, int((score_one(B, np.array([[0, 0, W, W]]), r)[1] == 2).any()))
+                bad = np.array([f(b) for b in B]); found = lambda P, q: int((score_one(B, P, q)[0] > 0).sum()); one = [found(b[None], "one") for b in bad]; new = [found(b[None], r) for b in bad]
+                add(name, c, r, n, sum(x > 0 for x in new), sum(x > y for x, y in zip(new, one)))    # extra: 새 규칙 때문에 라벨이 더 인정된 경우
+                add(name + " (한꺼번에)", c, r, n, found(bad, r), found(bad, r) - found(bad, "one"))
+            if n > 1: add("사진 전체", c, r, 1, int((score_one(B, np.array([[0, 0, W, W]]), r)[0] == 2).any()))
             s = [score_one(B, thirds(b), r) for b in B]; add("셋으로 나눔", c, r, n, sum(int(x[0][i] > 0) for i, x in enumerate(s)))
             for i in range(n):
                 for k in range(i):
